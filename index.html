@@ -267,7 +267,7 @@ button:disabled,.btn:disabled{animation:none}
   EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
   <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
   <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
-<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.2.0</div>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.3.0</div>
 </footer>
 <button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
 <div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
@@ -3078,7 +3078,7 @@ const CAHIER={v:'4.2',d:'16/12/2026',sections:[
  ['4. Espaces de formation et de répétition',['Chaque formation et chaque classe/niveau a sa page à tuiles : Présentation, Cours PDF, Vidéos, Images, Audios, Membres, Discussion (groupe de l’espace), LIVE, Formulaires, Évaluation, Notes.','Formulaires reliables à une formation ou à une classe ; étapes et tarifs modifiables par l’administrateur.','Gestion des espaces dans le tableau de bord : membres, enseignants, contenus, épreuves, affectations.']],
  ['5. Évaluations',['Évaluation des membres par l’administrateur (/20), primes réservées aux moyennes ≥ 18/20.','Épreuves en ligne : fichier, durée, barème sur 20, question bonus ≤ 2, correction par question, notes publiées, PDF par matricule, rattrapage sous 48 h, 2/20 automatique, évaluation au moins toutes les 2 semaines.','Note finale = moyenne générale des évaluations, inscrite sur l’attestation ou le certificat avec le matricule.','Matricule AAEFXSP + 5 chiffres, unique et personnel, identique dans tous les espaces.']],
  ['6. Rémunération des enseignants',['Taux fixé à l’affectation ; gain mensuel dès le premier téléversement et tant que l’enseignant est affecté ; primes ajoutées au salaire ; paiements et primes validés par l’administrateur seul ; consultation dans Mon compte.']],
- ['7. Discussions et groupes',['Groupes par niveau/classe, par catégorie et généraux ; communautés d’établissement regroupant tous les groupes de l’établissement avec un groupe général.','Tous les espaces de discussion : messages texte, vocaux et fichiers intégrés dans la conversation (et listés dans l’onglet Médias) ; chaque message porte photo, nom, date, heure et flèche de réponse ; séparateur de jour ; réponses dans leur propre bulle avec aperçu du message cité.','Pas de message direct enseignant–élève (hors administrateur) ; suppression d’un média ou message par l’administrateur.']],
+ ['7. Discussions et groupes',['Groupes par niveau/classe, par catégorie et généraux ; communautés d’établissement regroupant tous les groupes de l’établissement avec un groupe général.','Tous les espaces de discussion : messages texte, vocaux et fichiers intégrés dans la conversation (et listés dans l’onglet Médias) ; chaque message porte photo, nom, date, heure et flèche de réponse ; séparateur de jour ; réponses dans leur propre bulle avec aperçu du message cité.','Pas de message direct enseignant–élève (hors administrateur) ; suppression d’un média ou message par l’administrateur.','LIVE : lancement et programmation selon l’espace (enseignants dans les cours et formations ; administrateurs du groupe dans les communautés d’établissement ; tout membre dans les autres espaces).']],
  ['8. Établissements',['Enregistrement avec coordonnées du gestionnaire inscrit ; activités ajoutées/supprimées par le gestionnaire (et par l’administrateur) ; abonnement des utilisateurs à un établissement, participation aux activités et recrutements.']],
  ['9. Produits et services',['Une page par produit et par service (présentation, médias en tuiles, ajout au panier) ; deux paniers (produits, services) ; paiement par les moyens du site ; commandes validées par l’administrateur.']],
  ['10. Documents officiels',['Attestations et certificats : ouverture, téléchargement et révocation par l’administrateur ; un document révoqué n’est plus vérifiable (code QR, page Vérification).']],
@@ -3212,6 +3212,60 @@ small=function(n){
   if(/(^|\b)(guide|guide moi|guidez moi|mon guide|que puis je faire|que peux je faire|mes acces|mes droits|comment utiliser|comment ca marche|fonctionnement du site|mode d emploi|par ou commencer|comment demarrer|aide moi a utiliser)(\b|$)/.test(n))return efxGuide();
   return _small0(n);
 };
+
+
+// ======================= v4.3 : LIVE selon l'espace =======================
+async function canLiveInGroup(gid){
+  if(admin)return{ok:true};
+  const[g]=await q(db.from('discussion_groups').select('*').eq('id',gid)),[m]=await q(db.from('discussion_group_members').select('member_role').eq('group_id',gid).eq('user_id',user.id));
+  if(!g||!m)return{ok:false,why:'Vous ne faites pas partie de ce groupe.'};
+  if(g.space_key){const r=await db.rpc('efx_space_teacher',{p_space:g.space_key});return r.data?{ok:true}:{ok:false,why:'Dans un espace de cours ou de formation, seuls les enseignants peuvent lancer ou programmer un LIVE.'}}
+  if(g.establishment_id){
+    const est=(await q(db.from('establishments').select('manager_id').eq('id',g.establishment_id)))[0];
+    return ['owner','moderator'].includes(m.member_role)||est?.manager_id===user.id?{ok:true}:{ok:false,why:'Dans une communauté d’établissement, seuls les administrateurs du groupe peuvent lancer ou programmer un LIVE.'};
+  }
+  if(/(formation|repetition|cours|course|niveau|level|class)/i.test(g.group_type||'')&&profile?.statut!=='enseignant')return{ok:false,why:'Dans cet espace, seuls les enseignants peuvent lancer ou programmer un LIVE.'};
+  return{ok:true};
+}
+const _GR3=R.groupes;
+R.groupes=async a=>{
+  await _GR3(a);
+  const m=/^#\/groupes\/(\d+)/.exec(location.hash),btn=$('#group-live');if(!m||!btn)return;
+  const r=await canLiveInGroup(+m[1]);if(r.ok)return;
+  btn.disabled=true;btn.insertAdjacentHTML('afterend',`<p class="small" role="status">${esc(r.why)}</p>`);
+};
+async function liveTab(key,head){
+  const role=await spaceRole(key),t=await spaceTitle(key);
+  const g=await db.rpc('efx_open_space_group',{p_space:key,p_title:'Groupe · '+t});
+  if(g.error||!g.data)return set(`${head}<div class="card"><p>Le groupe de cet espace n’est pas disponible pour le moment : les lives de l’espace passent par lui.</p><a class="btn" href="#/live">Ouvrir LIVE</a></div>`);
+  const gid=g.data,evs=await q(db.from('live_events').select('*').eq('group_id',gid).order('starts_at',{ascending:false}).limit(30)),isT=role==='teacher';
+  set(`${head}${isT?`<form id="lv-f" class="card"><h3>Lancer ou programmer un LIVE</h3><div class="fields"><label>Titre<input name="title" required maxlength="100" value="LIVE · ${esc(t)}"></label><label>Début (programmation)<input name="start" type="datetime-local"></label><label>Durée (min)<input name="dur" type="number" min="10" max="360" value="60"></label></div><button class="btn" data-m="now">🔴 Lancer maintenant</button> <button class="btn alt" data-m="sched">📅 Programmer</button></form>`:'<div class="card"><p class="small">Dans un espace de cours ou de formation, seuls les enseignants peuvent lancer ou programmer un LIVE. Vous pouvez rejoindre ceux de votre espace ci-dessous.</p></div>'}<h3>LIVE de l’espace</h3><div class="grid">${evs.map(e=>{const past=livePast(e);return `<div class="card"><span class="tag">${past?'Passé de '+liveAgo(e):e.status==='live'?'En direct':'Programmé'}</span><h3>${esc(e.title)}</h3><p class="small">${new Date(e.starts_at).toLocaleString(LOC)}</p>${!past&&e.status!=='cancelled'?`<button class="btn sm" onclick="liveOpenRoom(${e.id})">Rejoindre</button>`:''}${past&&e.replay_path?`<button class="btn sm alt" onclick="liveReplay(${e.id})">▶ Revivre</button>`:''}</div>`}).join('')||'<p>Aucun LIVE pour cet espace.</p>'}</div>`);
+  if(!isT)return;
+  const go=async mode=>{
+    const f=$('#lv-f'),v=Object.fromEntries(new FormData(f)),start=mode==='now'?new Date():new Date(v.start);
+    if(!v.title.trim())return toast('Saisissez le titre',1);
+    if(mode==='sched'&&(!v.start||!(start>new Date(Date.now()-60000))))return toast('Choisissez une date future',1);
+    const r=await db.from('live_events').insert({title:v.title.trim(),event_type:'discussion',visibility:'all_members',group_id:gid,room_url:'native://'+crypto.randomUUID(),starts_at:start.toISOString(),ends_at:new Date(start.getTime()+(+v.dur||60)*6e4).toISOString(),status:mode==='now'?'live':'scheduled',created_by:user.id}).select('id').single();
+    if(r.error)return toast(r.error.message,1);
+    const ms=await q(db.from('discussion_group_members').select('user_id').eq('group_id',gid));
+    if(ms.length)await db.from('live_event_members').upsert(ms.filter(x=>x.user_id!==user.id).map(x=>({event_id:r.data.id,user_id:x.user_id,response:'accepted'})));
+    if(mode==='now')await liveOpenRoom(r.data.id);else{toast('LIVE programmé');route()}
+  };
+  $('#lv-f').onsubmit=e=>e.preventDefault();
+  $('#lv-f').querySelectorAll('[data-m]').forEach(b=>b.onclick=e=>{e.preventDefault();go(b.dataset.m)});
+}
+const _ES3=R.espace;
+R.espace=async arg=>{
+  const[key,tab]=keyOf(arg).split('|');
+  if(tab==='live'&&['f','r'].includes((key||'')[0])){
+    if(need()||needSub('Espace'))return;
+    const role=await spaceRole(key);if(!role)return set(denied);
+    return liveTab(key,`<p><a class="small" href="#/espace/${encodeURIComponent(key)}">← Retour à l’espace</a></p><h2>LIVE</h2>`);
+  }
+  return _ES3(arg);
+};
+const _LV=R.live;
+R.live=async(...a)=>{await _LV(...a);if($('#app h2'))$('#app h2').insertAdjacentHTML('afterend','<p class="small">Qui peut lancer un LIVE : dans un espace de cours ou de formation, les enseignants ; dans une communauté d’établissement, les administrateurs du groupe ; dans les autres espaces, tout membre de l’espace. Lancez-le depuis la rubrique LIVE de l’espace ou le groupe concerné.</p>')};
 
 // ---------- Démarrage ----------
 const _route=route;
