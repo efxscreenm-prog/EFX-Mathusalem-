@@ -266,8 +266,8 @@ button:disabled,.btn:disabled{animation:none}
 <footer>
   EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
   <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
-  <a href="#/modalites">Modalités d’accès</a> · <a href="#/cahier">Cahier des charges</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
-<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.1.0</div>
+  <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.2.0</div>
 </footer>
 <button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
 <div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
@@ -316,9 +316,13 @@ const PLANS_ELEVE=[{id:'eleve-mensuel',label:'Mensuel',price:1000},{id:'eleve-tr
 const PLANS_ENS=[{id:'ens-mensuel',label:'Mensuel',price:3000},{id:'ens-trimestriel',label:'Trimestriel',price:8500},{id:'ens-semestriel',label:'Semestriel',price:17000},{id:'ens-annuel',label:'Annuel',price:34000}];
 const PLANS_ETAB=[{id:'etab-mensuel',label:'Mensuel',price:3000},{id:'etab-trimestriel',label:'Trimestriel',price:8500},{id:'etab-semestriel',label:'Semestriel',price:17000},{id:'etab-annuel',label:'Annuel',price:34000}];
 [PLANS,PLANS_ELEVE,PLANS_ENS,PLANS_ETAB].forEach(a=>a.forEach((p,i)=>p.months=[1,3,6,12][i]));
+const PAYM=[];
+const payList=()=>{if(!PAYM.length)PAYM.push({key:'mtn',label:'MTN Mobile Money',number:CFG.mtn},{key:'orange',label:'Orange Money',number:CFG.om});return PAYM};
+const payOpts=()=>payList().map(m=>`<option value="${m.key}">${m.label}</option>`).join('');
+const payM=k=>payList().find(x=>x.key===k)||payList()[0];
 const ALLPLANS=[...PLANS,...PLANS_ELEVE,...PLANS_ENS,...PLANS_ETAB];
 const AUDL=p=>/^eleve-/.test(p.id)?'Élève':/^ens-/.test(p.id)?'Enseignant':/^etab-/.test(p.id)?'Établissement':'Étudiant';
-const EFX_PUBLIC=new Set(['accueil','connexion','inscription','confidentialite','nouveau-mot-de-passe','admin-login','verification','contact','modalites','cahier']);
+const EFX_PUBLIC=new Set(['accueil','connexion','inscription','confidentialite','nouveau-mot-de-passe','admin-login','verification','contact','modalites']);
 const isPupil=()=>profile?.statut==='eleve'&&!admin;
 const myPlans=()=>profile?.statut==='eleve'?PLANS_ELEVE:profile?.statut==='enseignant'?PLANS_ENS:(profile?.statut==='etablissement'||profile?.is_establishment_manager)?PLANS_ETAB:PLANS;
 const PSEUDO='eleves.efxstudyplace.com';
@@ -375,7 +379,7 @@ const R={};
 function nav(){
   let L=[['accueil','Accueil']];
   if(admin)L.push(['admin','Tableau de bord'],['portfolio','Portfolio']);
-  L.push(['cours','Cours'],['formations','Formations'],['groupes','Groupes'],['culture','Culture'],['services','Produits et services'],['etablissements','Établissements'],['projets','Projets'],['gestion','Agenda'],['live','Live'],['parametres','Paramètres'],['abonnement','Abonnement'],['candidature','Candidature'],['recherche','Rechercher'],['apropos','À propos'],['cahier','Cahier des charges'],['contact','Contact']);
+  L.push(['cours','Cours'],['formations','Formations'],['groupes','Groupes'],['culture','Culture'],['services','Produits et services'],['etablissements','Établissements'],['projets','Projets'],['gestion','Agenda'],['live','Live'],['parametres','Paramètres'],['abonnement','Abonnement'],['candidature','Candidature'],['recherche','Rechercher'],['apropos','À propos'],['contact','Contact']);
   if(_rep||admin||profile?.statut==='enseignant')L.splice(4,0,['repetition','Cours de répétition']);
   if(profile?.statut==='enseignant'){L.push(['enseignant','Espace enseignant'],['postuler-enseignement','Postuler à une formation / répétition']);}
   if(admin)L.push(['inbox-enseignants','Inbox enseignants']);
@@ -386,7 +390,7 @@ function nav(){
   if(user)L.push(['compte','Mon compte']);else L.push(['connexion','Se connecter'],['inscription','Créer un compte']);
   document.querySelectorAll('.adm-link').forEach(a=>a.hidden=!devAdmin());
   if(isPupil())L=L.filter(x=>x[0]!=='cours');
-  if(profile?.statut==='etablissement'&&profile?.statut!=='enseignant')L=L.filter(x=>['accueil','etablissements','live','groupes','abonnement','apropos','cahier','contact','parametres','gestion-etablissement','compte','connexion'].includes(x[0]));
+  if(profile?.statut==='etablissement'&&profile?.statut!=='enseignant')L=L.filter(x=>['accueil','etablissements','live','groupes','abonnement','apropos','contact','parametres','gestion-etablissement','compte','connexion'].includes(x[0]));
   const cur=(location.hash.slice(2)||'accueil').split('/')[0];
   const navIcons={accueil:'⌂',admin:'📊',portfolio:'🖼️',cours:'📚',formations:'🎓',culture:'🌍',services:'🛠️',etablissements:'🏫',projets:'🧩',gestion:'🗓️',live:'🔴',abonnement:'💳',candidature:'📝',recherche:'🔎',apropos:'ℹ️',contact:'✉️',parametres:'⚙️',repetition:'📖',enseignant:'👨‍🏫',primes:'🎁',application:'📲',groupes:'💬','gestion-etablissement':'🏫',reseau:'👥',compte:'👤',connexion:'🔐',inscription:'➕','postuler-enseignement':'🧑‍🏫','inbox-enseignants':'📥',cahier:'📑'};
   const link=([h,t])=>`<a href="#/${h}" class="${h===cur?'on':''}" data-nav-link><span aria-hidden="true" class="nav-link-icon">${navIcons[h]||'•'}</span><span class="nav-link-text">${t}</span></a>`;
@@ -630,9 +634,9 @@ R.services=async a=>{
   _svKeys=[];await loadAll();
   const g=await svcAll(),cats=Object.keys(g),sel=a?decodeURIComponent(a):'';
   const sc=_c.filter(c=>c.section==='service'&&canSee(c));
-  const card=c=>contentCard(c).replace(/<\/div>$/,c.orderable===false?'</div>':` <button class="btn sm" onclick="startOrder(${c.id})">Commander${c.price?' · '+fmt(c.price):''}</button></div>`);
+  const card=c=>contentCard(c).replace(/<\/div>$/,c.orderable===false?'</div>':` <a class="btn sm alt" href="#/produit/${c.id}">Voir la page</a> <button class="btn sm" onclick="startOrder(${c.id})">Commander${c.price?' · '+fmt(c.price):''}</button></div>`);
   set(`<h2>Produits et services</h2><p>EFX STUDYPLACE vous offre de nombreux services dans les domaines de l’éducation, du numérique, du social, du religieux et de la technologie. Choisissez une catégorie.</p><div class="tabs">${cats.map(k=>`<a class="btn sm ${k===sel?'':'alt'}" href="#/services/${encodeURIComponent(k)}">${esc(k)}</a>`).join('')}</div><div id="ord"></div>`
-   +(sel&&g[sel]?`<h3>${esc(sel)}</h3>${sc.some(c=>c.service_key===sel+'|')?`<div class="grid">${sc.filter(c=>c.service_key===sel+'|').map(card).join('')}</div>`:''}${g[sel].map(x=>{const k=sel+'|'+x.title,mine=sc.filter(c=>c.service_key===k);return `<div class="card"><h3>${esc(x.title)}</h3>${x.description?`<p>${esc(x.description)}</p>`:''}<button class="btn sm alt" onclick="startOrder(0,${_svKeys.push(k)-1})">Commander ce service</button>${mine.length?`<div class="grid" style="margin-top:.8rem">${mine.map(card).join('')}</div>`:''}</div>`}).join('')}`:'')
+   +(sel&&g[sel]?`<h3>${esc(sel)}</h3>${sc.some(c=>c.service_key===sel+'|')?`<div class="grid">${sc.filter(c=>c.service_key===sel+'|').map(card).join('')}</div>`:''}${g[sel].map(x=>{const k=sel+'|'+x.title,mine=sc.filter(c=>c.service_key===k);return `<div class="card"><h3>${esc(x.title)}</h3>${x.description?`<p>${esc(x.description)}</p>`:''}<a class="btn sm" href="#/service/${encodeURIComponent(k)}">Voir la page</a> <button class="btn sm alt" onclick="startOrder(0,${_svKeys.push(k)-1})">Commander ce service</button>${mine.length?`<div class="grid" style="margin-top:.8rem">${mine.map(card).join('')}</div>`:''}</div>`}).join('')}`:'')
    +'<p><b>Nos services sont disponibles en ligne et en présentiel, 24 h sur 24 et 7 jours sur 7.</b></p>');
 };
 const OFFRES='Offres du moment';
@@ -642,12 +646,12 @@ R.abonnement=sel=>{
   if(!user)return set(`<h2>Abonnement</h2><h3>Formules étudiants</h3><div class="grid">${PLANS.map(planCard).join('')}</div><h3 class="sep">Formules élèves</h3><div class="grid">${PLANS_ELEVE.map(planCard).join('')}</div><div class="card narrow sep"><p>Connectez-vous ou créez un compte pour vous abonner.</p><a class="btn" href="#/connexion">Se connecter</a> <a class="btn alt" href="#/inscription">Créer un compte</a></div>`);
   set(`<h2>Abonnement</h2>${bestRate()?`<p class="ok">Prime active : ${bestRate()} % de réduction sur votre prochain abonnement.</p>`:''}${sub?`<p class="ok">Abonnement actif jusqu’au ${dt(sub.ends_at)}. Un nouveau paiement prolonge cette date.</p>`:''}
   <form id="pf" class="card narrow"><label>Formule<select name="plan">${myPlans().map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${p.label} : ${fmt(pr(p))}</option>`).join('')}</select></label>
-  <label>Moyen de paiement<select name="meth"><option value="mtn">MTN Mobile Money</option><option value="orange">Orange Money</option></select></label>
+  <label>Moyen de paiement<select name="meth">${payOpts()}</select></label>
   <p id="ins" class="card"></p>
   <label>Référence de la transaction (reçue par SMS)<input name="tx_ref" required minlength="4"></label>
   <button class="btn">J’ai effectué le paiement</button></form>`);
-  const f=$('#pf'),upd=()=>{const p=ALLPLANS.find(x=>x.id===f.plan.value),n=f.meth.value==='mtn'?CFG.mtn:CFG.om;
-    $('#ins').innerHTML=`Envoyez <b>${fmt(pr(p))}</b> au <b>${n}</b> (${f.meth.value==='mtn'?'MTN Mobile Money':'Orange Money'}), puis saisissez la référence ci-dessous. L’administrateur vérifie le paiement et active votre accès.`};
+  const f=$('#pf'),upd=()=>{const p=ALLPLANS.find(x=>x.id===f.plan.value),n=payM(f.meth.value).number;
+    $('#ins').innerHTML=`Envoyez <b>${fmt(pr(p))}</b> au <b>${n}</b> (${payM(f.meth.value).label}), puis saisissez la référence ci-dessous. L’administrateur vérifie le paiement et active votre accès.`};
   f.onchange=upd;upd();
   f.onsubmit=async e=>{e.preventDefault();const p=ALLPLANS.find(x=>x.id===f.plan.value);
     const{error}=await db.from('payments').insert({user_id:user.id,plan_id:p.id,amount:pr(p),method:f.meth.value,tx_ref:f.tx_ref.value.trim()});
@@ -678,7 +682,7 @@ R.candidature=async(tab='concours')=>{
   _rp=(await q(db.from('repetition_plans').select('*').eq('is_active',true).order('price'))).filter(planMatches);
   const cur=FM.find(f=>'f'+f.id===tab),conc=!cur&&tab!=='repetition';
   const tabs=`<div class="tabs">${cOn?`<a class="btn sm ${conc?'':'alt'}" href="#/candidature/concours">Concours ESTLC</a>`:''}<a class="btn sm ${tab==='repetition'?'':'alt'}" href="#/candidature/repetition">Cours de répétition</a>${FM.map(f=>`<a class="btn sm ${cur&&cur.id===f.id?'':'alt'}" href="#/candidature/f${f.id}">${esc(f.title)}</a>`).join('')}</div>`;
-  const payBox=amt=>amt>0?`<fieldset><legend>Paiement</legend><p>Montant à payer : <b>${fmt(amt)}</b>. Envoyez-le par MTN Mobile Money au <b>${CFG.mtn}</b> ou par Orange Money au <b>${CFG.om}</b>, puis saisissez la référence reçue par SMS. Votre dossier est validé après vérification du paiement.</p><div class="fields"><label>Moyen de paiement<select name="pay_method" required><option value="mtn">MTN Mobile Money</option><option value="orange">Orange Money</option></select></label><label>Référence de la transaction<input name="pay_ref" required minlength="4"></label></div></fieldset>`:'';
+  const payBox=amt=>amt>0?`<fieldset><legend>Paiement</legend><p>Montant à payer : <b>${fmt(amt)}</b>. Envoyez-le par l’un de ces moyens : ${payList().map(m=>m.label+' au <b>'+m.number+'</b>').join(' ou ')}, puis saisissez la référence reçue par SMS. Votre dossier est validé après vérification du paiement.</p><div class="fields"><label>Moyen de paiement<select name="pay_method" required>${payOpts()}</select></label><label>Référence de la transaction<input name="pay_ref" required minlength="4"></label></div></fieldset>`:'';
   window._payBox=payBox;
   const repPayHtml=fee=>_rp.length?`<fieldset><legend>Formule de cours de répétition</legend><label>Choisissez votre formule<select name="rp" id="rps" required>${_rp.map(p=>`<option value="${p.id}" data-price="${p.price}">${esc(p.label)} : ${fmt(p.price)}</option>`).join('')}</select></label></fieldset><div id="rpbox">${payBox(_rp[0].price)}</div>`:payBox(fee);
   const fieldHtml=x=>x.type==='select'?fl(x.name,esc(x.label),(x.options||[]).map(esc),x.required?1:0):x.type==='textarea'?fl(x.name,esc(x.label),'area',x.required?1:0):(x.type==='file'||x.type==='photo')?`<label>${esc(x.label)}<input type="file" name="${x.type==='photo'?'portrait':esc(x.name)}" accept="${x.type==='photo'?'image/*':'image/*,.pdf,.doc,.docx'}" ${x.required?'required':''}></label>`:fl(x.name,esc(x.label),x.type||'text',x.required?1:0);
@@ -1097,7 +1101,7 @@ async function invoicePdf(p,client){
   let yl=pdfSec(doc,y0,'Client',14,wl);
   yl=pdfKV(doc,yl,'Nom',client.name,14,wl);yl=pdfKV(doc,yl,'E-mail',client.email,14,wl);yl=pdfKV(doc,yl,'Téléphone',client.phone,14,wl);yl+=5;
   yl=pdfSec(doc,yl,'Paiement',14,wl);
-  yl=pdfKV(doc,yl,'Moyen de paiement',p.method==='orange'?'Orange Money':'MTN Mobile Money',14,wl);yl=pdfKV(doc,yl,'Référence de la transaction',p.tx_ref,14,wl);yl=pdfKV(doc,yl,'Statut','Payée et validée',14,wl);
+  yl=pdfKV(doc,yl,'Moyen de paiement',payM(p.method).label,14,wl);yl=pdfKV(doc,yl,'Référence de la transaction',p.tx_ref,14,wl);yl=pdfKV(doc,yl,'Statut','Payée et validée',14,wl);
   let yr2=pdfSec(doc,y0,'Détail',xr,wr);
   const plan=ALLPLANS.find(x=>x.id===p.plan_id),des=p.kind==='candidature'?(p.label||'Frais de candidature'):'Abonnement '+(plan?plan.label.toLowerCase():'')+' à la plateforme EFX STUDYPLACE';
   doc.setFont('helvetica','bold');doc.setFontSize(9.5);doc.setDrawColor(184,134,11);doc.setLineWidth(.3);
@@ -1150,18 +1154,18 @@ async function decideApp(id,st){
 const guess=n=>{if(/youtu\.?be|vimeo\./i.test(String(n)))return 'video';const e=(String(n).split('?')[0].split('.').pop()||'').toLowerCase();
   return /^(pdf)$/.test(e)?'pdf':/^(docx?|odt|rtf|txt)$/.test(e)?'word':/^(xlsx?|xlsm|csv|ods)$/.test(e)?'excel':/^(pptx?|odp|ppsx)$/.test(e)?'powerpoint':/^(mp3|wav|m4a|aac|ogg|opus|flac)$/.test(e)?'audio':/^(mp4|webm|mov|mkv|avi)$/.test(e)?'video':/^(jpe?g|png|gif|webp|svg|avif)$/.test(e)?'image':'autre'};
 async function del(t,id){if(!confirm('Supprimer définitivement cet élément ?'))return;const{error}=await db.from(t).delete().eq('id',id);error?toast(error.message,1):route()}
-async function payAct(id,ok_){let fn='approve_payment';if(ok_){const pp=(await q(db.from('payments').select('plan_id').eq('id',id)))[0];if(pp&&/^(ens|etab)-/.test(pp.plan_id))fn='approve_payment_v4'}const r=ok_?await db.rpc(fn,{pid:id}):await db.from('payments').update({status:'rejected'}).eq('id',id);r.error?toast(r.error.message,1):(toast(ok_?'Abonnement activé':'Paiement rejeté'),route())}
+async function payAct(id,ok_){let fn='approve_payment';if(ok_){const pp=(await q(db.from('payments').select('plan_id').eq('id',id)))[0];if(pp&&/^(ens|etab|cart)-/.test(pp.plan_id))fn='approve_payment_v4'}const r=ok_?await db.rpc(fn,{pid:id}):await db.from('payments').update({status:'rejected'}).eq('id',id);r.error?toast(r.error.message,1):(toast(ok_?'Abonnement activé':'Paiement rejeté'),route())}
 function csv(rows){const k=[...new Set(rows.flatMap(r=>Object.keys(r)))];const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;
   const b=new Blob(['\ufeff'+[k.map(c).join(';'),...rows.map(r=>k.map(x=>c(r[x])).join(';'))].join('\n')],{type:'text/csv'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='candidatures.csv';a.click()}
 R.admin=async(tab='contenus')=>{
   if(need())return;
   if(!admin)return set('<div class="card narrow"><h2>Accès réservé</h2><p>Cette page est réservée à l’administrateur.</p></div>');
-  const T=[['contenus','Contenus'],['messages','Messages'],['etablissements','Établissements'],['reglages','Réglages'],['tarifs','Tarifs répétition'],['commandes','Commandes'],['contacts','Contacts'],['formations','Formations'],['enseignants','Enseignants'],['primes','Primes'],['attestations','Attestations'],['cours','Ajouter un cours'],['catalogue','Catalogue'],['accueil','Accueil'],['services','Services'],['import','Importer les cours'],['paiements','Paiements'],['abonnes','Abonnés'],['admins','Administrateurs'],['utilisateurs','Utilisateurs'],['niveaux','Passages de niveau'],['formulaires','Formulaires'],['projets','Projets'],['chatbot','Chatbot'],['candidatures','Candidatures'],['tarifs-ab','Tarifs d’abonnement'],['paie','Paie et primes'],['evaluer','Évaluations'],['espaces','Espaces de répétition']];
-  const GROUPS=[['Contenus et accueil',['contenus','accueil','services','cours','catalogue','import','etablissements']],['Utilisateurs',['utilisateurs','admins','enseignants','niveaux','evaluer','paie']],['Paiements et demandes',['paiements','abonnes','candidatures','commandes','formulaires','attestations','primes','tarifs','tarifs-ab']],['Formations et projets',['formations','espaces','projets']],['Communication',['messages','chatbot','contacts']],['Réglages',['reglages']]];
+  const T=[['contenus','Contenus'],['messages','Messages'],['etablissements','Établissements'],['reglages','Réglages'],['tarifs','Tarifs répétition'],['commandes','Commandes'],['contacts','Contacts'],['formations','Formations'],['enseignants','Enseignants'],['primes','Primes'],['attestations','Attestations'],['cours','Ajouter un cours'],['catalogue','Catalogue'],['accueil','Accueil'],['services','Services'],['import','Importer les cours'],['paiements','Paiements'],['abonnes','Abonnés'],['admins','Administrateurs'],['utilisateurs','Utilisateurs'],['niveaux','Passages de niveau'],['formulaires','Formulaires'],['projets','Projets'],['chatbot','Chatbot'],['candidatures','Candidatures'],['tarifs-ab','Tarifs d’abonnement'],['paie','Paie et primes'],['evaluer','Évaluations'],['espaces','Espaces de répétition'],['documents','Attestations et certificats délivrés'],['suppressions','Suppressions de compte'],['cahier','Cahier des charges'],['etapes-tarifs','Étapes et tarifs'],['moyens-paiement','Moyens de paiement']];
+  const GROUPS=[['Contenus et accueil',['contenus','accueil','services','cours','catalogue','import','etablissements']],['Utilisateurs',['utilisateurs','admins','enseignants','niveaux','evaluer','paie']],['Paiements et demandes',['paiements','abonnes','candidatures','commandes','formulaires','attestations','primes','tarifs','tarifs-ab','etapes-tarifs','moyens-paiement','documents','suppressions','cahier']],['Formations et projets',['formations','espaces','projets']],['Communication',['messages','chatbot','contacts']],['Réglages',['reglages']]];
   const used=new Set(GROUPS.flatMap(g=>g[1])),other=T.map(x=>x[0]).filter(k=>!used.has(k)),lab=k=>(T.find(x=>x[0]===k)||[k,k])[1];
   if(other.length)GROUPS.push(['Autres',other]);
-  const adminIcons={contenus:'📚',messages:'✉️',etablissements:'🏫',reglages:'⚙️',tarifs:'💰',commandes:'🛒',contacts:'📨',formations:'🎓',enseignants:'👨‍🏫',primes:'🎁',attestations:'📜',cours:'➕',catalogue:'🗂️',accueil:'🏠',services:'🛠️',import:'📥',paiements:'💳',abonnes:'👥',admins:'🛡️',utilisateurs:'👤',niveaux:'📈',formulaires:'📝',projets:'🧩',chatbot:'🤖',candidatures:'📋','tarifs-ab':'💳',paie:'💶',evaluer:'⭐',espaces:'🗂️'};
+  const adminIcons={contenus:'📚',messages:'✉️',etablissements:'🏫',reglages:'⚙️',tarifs:'💰',commandes:'🛒',contacts:'📨',formations:'🎓',enseignants:'👨‍🏫',primes:'🎁',attestations:'📜',cours:'➕',catalogue:'🗂️',accueil:'🏠',services:'🛠️',import:'📥',paiements:'💳',abonnes:'👥',admins:'🛡️',utilisateurs:'👤',niveaux:'📈',formulaires:'📝',projets:'🧩',chatbot:'🤖',candidatures:'📋','tarifs-ab':'💳',paie:'💶',evaluer:'⭐',espaces:'🗂️',documents:'🎓',suppressions:'🗑️',cahier:'📑','etapes-tarifs':'🪜','moyens-paiement':'💰'};
   const head=`<h2>Tableau de bord</h2><div class="adm-bar"><button class="btn" id="am-t" type="button" aria-expanded="false" onclick="const m=document.getElementById('am-m');m.hidden=!m.hidden;this.setAttribute('aria-expanded',String(!m.hidden))">☰ ${adminIcons[tab]||'📌'} ${esc(lab(tab))}</button></div><div id="am-m" class="adm-menu" hidden>${GROUPS.map(([g,ks])=>`<div class="adm-g"><b>${g}</b>${ks.filter(k=>T.some(x=>x[0]===k)).map(k=>`<a class="${k===tab?'on':''}" href="#/admin/${k}">${adminIcons[k]||'•'} ${lab(k)}</a>`).join('')}</div>`).join('')}</div>`;
   const dbtn=t=>x=>`<button class="btn sm danger" onclick="del('${t}',${x.id})">Supprimer</button>`;
   if(tab==='contenus'){
@@ -1225,7 +1229,7 @@ R.admin=async(tab='contenus')=>{
   }else if(tab==='formulaires'){
     const fr=await q(db.from('forms').select('*').order('id',{ascending:false})),fee=(await q(db.from('settings').select('*').eq('key','fee_repetition')))[0]?.value||'0';
     set(head+`<form id="fe" class="card"><h3>Paiement des cours de répétition</h3><label>Montant en FCFA (0 = pas de paiement)<input name="fee" type="number" min="0" value="${esc(fee)}"></label><button class="btn sm">Enregistrer</button></form>
-    <form id="fb" class="card"><h3>Créer un formulaire de formation</h3><p class="small">Il apparaît comme un onglet dans la page Candidature. Les réponses arrivent dans l’onglet Candidatures.</p><div class="fields"><label>Titre<input name="title" required></label><label>Paiement en FCFA (0 = aucun)<input name="payment_amount" type="number" min="0" value="0"></label></div><label>Description<textarea name="description" rows="2"></textarea></label><h4>Champs du formulaire</h4><div id="ff"></div><button type="button" class="btn alt sm" id="adf">Ajouter un champ</button> <button class="btn">Enregistrer le formulaire</button></form>
+    <form id="fb" class="card"><h3>Créer un formulaire de formation</h3><p class="small">Il apparaît comme un onglet dans la page Candidature. Les réponses arrivent dans l’onglet Candidatures.</p><div class="fields"><label>Titre<input name="title" required></label><label>Paiement en FCFA (0 = aucun)<input name="payment_amount" type="number" min="0" value="0"></label></div><label>Description<textarea name="description" rows="2"></textarea></label><label>Relier à<select name="space_key"><option value="">Aucun (formulaire général)</option>${window.EFX_SPACE_OPTS||''}</select></label><h4>Champs du formulaire</h4><div id="ff"></div><button type="button" class="btn alt sm" id="adf">Ajouter un champ</button> <button class="btn">Enregistrer le formulaire</button></form>
     ${tbl(fr.map(x=>({...x,etat:x.is_active?'actif':'masqué',champs:(x.fields||[]).length,prix:x.payment_amount})),['id','title','champs','prix','etat'],x=>`<button class="btn sm alt" onclick="toggleHome('forms',${x.id},${!x.is_active})">${x.is_active?'Masquer':'Afficher'}</button> <button class="btn sm danger" onclick="del('forms',${x.id})">Supprimer</button>`)}`);
     $('#fe').onsubmit=async e=>{e.preventDefault();const{error}=await db.from('settings').upsert({key:'fee_repetition',value:String(Math.max(0,+e.target.fee.value||0))});error?toast(error.message,1):toast('Montant enregistré')};
     let F=[{label:'',type:'text',options:'',required:true}];
@@ -1240,7 +1244,7 @@ R.admin=async(tab='contenus')=>{
       if(fl_.filter(x=>x.type==='photo').length>1)return toast('Un seul champ « Photo de portrait » est possible',1);
       const fields=fl_.map((x,i)=>({name:(norm(x.label).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'champ')+'_'+(i+1),label:x.label.trim(),type:x.type,required:!!x.required,options:x.type==='select'?x.options.split(',').map(o=>o.trim()).filter(Boolean):undefined}));
       if(fields.some(x=>x.type==='select'&&!x.options.length))return toast('Indiquez les choix de la liste',1);
-      const{error}=await db.from('forms').insert({title:v.title,description:v.description||null,fields,payment_amount:Math.max(0,+v.payment_amount||0)});error?toast(error.message,1):(toast('Formulaire créé'),route())};
+      const{error}=await db.from('forms').insert({title:v.title,description:v.description||null,fields,payment_amount:Math.max(0,+v.payment_amount||0),space_key:v.space_key||null});error?toast(error.message,1):(toast('Formulaire créé'),route())};
   }else if(tab==='admins'){
     const rows=((await db.rpc('list_admins')).data||[]).map(x=>({...x,principal:x.email.toLowerCase()===CFG.mail?'oui':''}));
     set(head+`<form id="ad" class="card narrow"><h3>Ajouter un administrateur</h3><p class="small">La personne doit d’abord créer un compte sur le site et confirmer son e-mail. Elle aura les mêmes droits que vous (paiements, candidatures, contenus).</p><input name="email" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="E-mail de la personne" required><button class="btn">Ajouter</button></form>`+tbl(rows,['email','created_at','principal'],x=>x.principal||x.user_id===user.id?'':`<button class="btn sm danger" onclick="rmAdmin('${x.user_id}')">Retirer</button>`));
@@ -1749,13 +1753,15 @@ async function pdfCursa(doc,kind,o){
   doc.setFontSize(6.8);doc.setTextColor(70);doc.text(T_('Responsable : EFX STUDYPLACE · Ambam, Sud-Cameroun · '+CFG.mail),W/2,H-12,{align:'center'});
 }
 async function certPdf(c){
+  if(c.revoked_at&&!admin)return toast('Ce document a été révoqué',1);
   const doc=pdfNewL();if(!doc)return;await loadQR();const d=c.data||{},inf=await efxInfo('f:'+c.form_id,c.user_id);
   await pdfCursa(doc,'certificat',{no:c.no,code:c.verify_code,holder:'Signature du titulaire',intro:'Nous certifions que',name:d.nom||'',mid:'a suivi avec succès toutes les étapes de la formation suivante sur notre plateforme d’apprentissage :',main:d.formation||'',
     lines:[d.duree?'Avec une durée de '+d.duree:'','Formation suivie entre le '+(d.debut?dlong(d.debut):'-')+' et le '+(d.fin?dlong(d.fin):'-'),...efxLines(inf)].filter(Boolean),
     note:'Ce certificat atteste de la réussite à la formation décrite ici sur la plateforme EFX STUDYPLACE, authentifiée par son enregistrement dans la base de données. Vous pouvez en vérifier l’authenticité à l’aide du code QR ou sur '+verifyBase()+', en utilisant le code figurant sur ce certificat.'});
-  pdfFoot(doc);doc.save(c.no+'.pdf');
+  pdfFoot(doc);efxSave(doc,c.no+'.pdf');
 }
 async function attPdf(a){
+  if(a.revoked_at&&!admin)return toast('Ce document a été révoqué',1);
   const doc=pdfNewL();if(!doc)return;await loadQR();const d=a.data||{},nm=d._nom||((d.nom||'')+' '+(d.prenom||'')).trim(),inf=await efxInfo('r:%',a.user_id);
   await pdfCursa(doc,'attestation',{no:a.no,code:a.verify_code,holder:'Signature du titulaire',intro:'Nous attestons que',name:nm,mid:'a suivi les cours de répétition suivants sur notre plateforme d’apprentissage :',main:'Cours de répétition',
     lines:[inf&&inf.n>0&&inf.avg!=null?'Note finale (moyenne générale des évaluations) : '+Number(inf.avg).toFixed(2).replace('.',',')+' / 20':'Avec une moyenne de '+Number(a.average).toFixed(2).replace('.',',')+' / 20','Cours suivis entre le '+dlong(a.period_start)+' et le '+dlong(a.period_end),...efxMatLine(inf)],
@@ -1766,7 +1772,7 @@ async function attPdf(a){
   const items=Object.entries(d).filter(([k,v])=>v&&!/_file$|^_/.test(k)&&typeof v!=='object').map(([k,v])=>[LBL[k]||k.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),String(v)]);
   const half=Math.ceil(items.length/2),cols=[items.slice(0,half),items.slice(half)],xs=[14,153],ws=[134,130];
   cols.forEach((col,i)=>{let yy=y;col.forEach(([k,v])=>{yy=pdfKV(doc,yy,k,v,xs[i],ws[i])})});
-  pdfFoot(doc);doc.save(a.no+'.pdf');
+  pdfFoot(doc);efxSave(doc,a.no+'.pdf');
 }
 const certMy=id=>{const c=_myCerts.find(x=>x.id===id);if(c)certPdf(c)},certMine=id=>{const c=_fcert.find(x=>x.id===id);if(c)certPdf(c)},attMy=id=>{const a=_myAtts.find(x=>x.id===id);if(a)attPdf(a)};
 async function setField(t,id,f,v){const{error}=await db.from(t).update({[f]:v}).eq('id',id);error?toast(error.message,1):route()}
@@ -2285,7 +2291,7 @@ R['creer-etablissement']=async()=>{
 };
 R['gestion-etablissement']=async id=>{
  if(!user)return loginCard('Gestion de mon établissement');if(!sub&&!admin)return set('<div class="card"><h2>Abonnement requis</h2><a class="btn" href="#/abonnement">S’abonner</a></div>');
- const e=id?(await q(db.from('establishments').select('*').eq('id',+id).eq('manager_id',user.id)))[0]:(await q(db.from('establishments').select('*').eq('manager_id',user.id).limit(1)))[0];if(!e&&!admin)return set('<div class="card">Vous n’êtes pas gestionnaire de cet établissement.</div>');
+ const e=id?(await q(db.from('establishments').select('*').eq('id',+id)))[0]:(await q(db.from('establishments').select('*').eq('manager_id',user.id).limit(1)))[0];if(!e&&!admin||(e&&!admin&&e.manager_id!==user.id))return set('<div class="card">Vous n’êtes pas gestionnaire de cet établissement.</div>');
  const est=e||(id?(await q(db.from('establishments').select('*').eq('id',+id)))[0]:null);if(!est)return set('<div class="card">Établissement introuvable.</div>');
  const[acts,recruits,apps,participants]=await Promise.all([q(db.from('establishment_activities').select('*').eq('est_id',est.id).order('id',{ascending:false})),q(db.from('establishment_recruitments').select('*').eq('est_id',est.id).order('id',{ascending:false})),q(db.from('establishment_recruitment_applications').select('*').order('id',{ascending:false})),q(db.from('establishment_activity_participants').select('*').order('created_at',{ascending:false}))]);
  set(`<h2>Gestionnaire · ${esc(est.name)}</h2><p>Les coordonnées du gestionnaire sont liées à votre compte : ${esc(profile?.full_name||'')} · ${esc(profile?.phone||'')} · ${esc(user.email||'')}</p><form id="manager-activity" class="card"><h3>Ajouter une activité</h3><label>Intitulé<input name="title" required></label><label>Description<textarea name="description"></textarea></label><div class="fields"><label>Date de début<input name="starts_on" type="date"></label><label>Date de fin<input name="ends_on" type="date"></label><label>Image<input name="image" type="file" accept="image/*"></label><label>Vidéo<input name="video" type="file" accept="video/mp4,video/webm"></label><label>Lien complémentaire<input name="link" type="url" placeholder="https://…"></label></div><button class="btn">Ajouter l’activité</button></form><h3>Activités de l’établissement</h3>${acts.map(a=>`<div class="card"><b>${esc(a.title)}</b><p>${esc(a.description||'')}</p><button class="btn sm danger" data-del-activity="${a.id}">Supprimer</button></div>`).join('')||'<p>Aucune activité enregistrée.</p>'}<form id="manager-recruit" class="card"><h3>Lancer un recrutement</h3><label>Poste / activité recherchée<input name="title" required></label><label>Description<textarea name="description"></textarea></label><div class="fields"><label>Début<input name="starts_at" type="datetime-local"></label><label>Fin<input name="ends_at" type="datetime-local"></label></div><button class="btn">Publier le recrutement</button></form><h3>Recrutements publiés</h3>${recruits.map(r=>`<div class="card"><b>${esc(r.title)}</b><span class="tag">${esc(r.status)}</span><p>${esc(r.description||'')}</p><p class="small">Candidatures : ${apps.filter(a=>a.recruitment_id===r.id).length}</p>${apps.filter(a=>a.recruitment_id===r.id).map(a=>`<div class="live-person"><span>${esc(a.applicant_name||a.user_id)} · ${esc(a.applicant_phone||'')} · ${esc(a.status)}</span>${a.status==='pending'?`<button class="btn sm" data-recruit-decision="${a.id}" data-status="accepted">Accepter</button><button class="btn sm alt" data-recruit-decision="${a.id}" data-status="rejected">Refuser</button>`:''}</div>`).join('')}</div>`).join('')||'<p>Aucun recrutement.</p>'}<h3>Participants aux activités</h3>${acts.map(a=>`<div class="card"><b>${esc(a.title)}</b><p class="small">${participants.filter(p=>p.activity_id===a.id&&p.status==='registered').length} participant(s)</p>${participants.filter(p=>p.activity_id===a.id&&p.status==='registered').map(p=>`<p>${esc(p.full_name||p.user_id)} · ${esc(p.phone||'')}</p>`).join('')}</div>`).join('')}`);
@@ -2734,7 +2740,7 @@ const _AP=R.apropos;
 R.apropos=async()=>{
   await _AP();
   if(!$('#app h2'))return;
-  $('#app').insertAdjacentHTML('beforeend',`<div class="card"><h3>Fonctionnalités actuelles</h3><ul>${FEATURES.map(f=>`<li><b>${f[0]}</b> : ${f[1]}</li>`).join('')}</ul><a class="btn alt sm" href="#/cahier">Consulter le cahier des charges</a></div>`);
+  $('#app').insertAdjacentHTML('beforeend',`<div class="card"><h3>Fonctionnalités actuelles</h3><ul>${FEATURES.map(f=>`<li><b>${f[0]}</b> : ${f[1]}</li>`).join('')}</ul></div>`);
 };
 R.cahier=()=>set(`<h2>Cahier des charges · EFX STUDYPLACE</h2><p class="small">Version ${esc($('#app-version')?.textContent.replace('Version','').trim()||'')} · mis à jour avec les fonctionnalités en vigueur.</p>
 <div class="card"><h3>1. Objet</h3><p>Plateforme numérique de révision, d’études, de formation et de remise à niveau pour élèves, étudiants, enseignants et établissements, accessible sur téléphone, tablette et ordinateur (affichage adapté à la taille de l’écran, installable comme application).</p></div>
@@ -2865,9 +2871,351 @@ window.efxInfo=async(space,stu)=>{try{const r=await db.rpc('efx_cert_info',{p_sp
 window.efxLines=i=>i?[...(i.n>0&&i.avg!=null?['Note finale : '+Number(i.avg).toFixed(2).replace('.',',')+' / 20 (moyenne générale de '+i.n+' évaluation'+(i.n>1?'s':'')+')']:[]),...(i.matricule?['Matricule : '+i.matricule]:[])]:[];
 window.efxMatLine=i=>i&&i.matricule?['Matricule : '+i.matricule]:[];
 
+
+// ======================= v4.2 =======================
+document.head.insertAdjacentHTML('beforeend','<style>.day-sep{text-align:center;margin:.8rem 0 .4rem}.day-sep span{background:var(--soft);border-radius:999px;padding:.2rem .8rem;font-size:.8rem;font-weight:700}.cmb{min-width:0;max-width:100%}.cm-h{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.cm-re,.cm-del{background:none;border:0;cursor:pointer;font-size:1.05rem;padding:0 .2rem;color:inherit}.rep-pill{display:block;box-sizing:border-box;width:100%;margin:0 0 .4rem;padding:.3rem .7rem;border-radius:999px;background:rgba(127,127,127,.18);font-size:.8rem;text-decoration:none;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rep-strip{display:flex;gap:.5rem;align-items:center;justify-content:space-between;background:var(--soft);border-radius:999px;padding:.3rem .9rem;margin:.4rem 0;font-size:.85rem}.cm-img{max-width:100%;max-height:260px;border-radius:10px;cursor:zoom-in;display:block}.cm-file{display:inline-flex;align-items:center;gap:.3rem}</style>');
+
+// ---------- Moyens de paiement ----------
+const _lp0=loadPlans;
+loadPlans=async function(){
+  await _lp0();
+  try{const r=await db.from('payment_methods').select('*').eq('is_active',true).order('sort');if(!r.error&&r.data&&r.data.length){PAYM.splice(0,PAYM.length,...r.data.map(x=>({key:x.id,label:x.label,number:x.number,instructions:x.instructions})))}}catch(e){}
+};
+async function adminPayMethods(){
+  const rows=await q(db.from('payment_methods').select('*').order('sort'));
+  set(`${adminBack}<h2>Moyens de paiement</h2><p class="small">Ils s’affichent dans tous les paiements du site (abonnements, candidatures, paniers). Sans moyen actif, MTN Mobile Money et Orange Money restent proposés.</p>
+  <form id="pm-f" class="card"><h3>Ajouter un moyen</h3><div class="fields"><label>Identifiant (sans espace)<input name="id" required pattern="[a-z0-9_-]+" placeholder="ex. mtn, orange, express-union"></label><label>Libellé<input name="label" required></label><label>Numéro / compte<input name="number" required></label><label>Ordre<input name="sort" type="number" value="0"></label></div><label>Instructions (facultatif)<input name="instructions"></label><button class="btn">Ajouter / mettre à jour</button></form>
+  <div class="tw"><table><tr><th>Id</th><th>Libellé</th><th>Numéro</th><th>Actif</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.label)}</td><td>${esc(r.number)}</td><td>${r.is_active?'oui':'non'}</td><td><button class="btn sm alt" data-tg="${esc(r.id)}|${!r.is_active}">${r.is_active?'Désactiver':'Activer'}</button> <button class="btn sm danger" data-rm="${esc(r.id)}">Supprimer</button></td></tr>`).join('')||'<tr><td colspan="5">Aucun moyen enregistré (MTN/Orange par défaut).</td></tr>'}</table></div>`);
+  $('#pm-f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const r=await db.from('payment_methods').upsert({id:v.id.trim().toLowerCase(),label:v.label.trim(),number:v.number.trim(),instructions:v.instructions||null,sort:+v.sort||0,is_active:true});r.error?toast(r.error.message,1):(await loadPlans(),toast('Moyen enregistré'),route())};
+  $('#app').querySelectorAll('[data-tg]').forEach(b=>b.onclick=async()=>{const[i,a]=b.dataset.tg.split('|');const r=await db.from('payment_methods').update({is_active:a==='true'}).eq('id',i);r.error?toast(r.error.message,1):(await loadPlans(),route())});
+  $('#app').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer ce moyen ?'))return;const r=await db.from('payment_methods').delete().eq('id',b.dataset.rm);r.error?toast(r.error.message,1):(await loadPlans(),route())});
+}
+
+// ---------- Discussions : rendu commun (photo, nom, date/heure, flèche, séparateur de jour, réponses, médias) ----------
+const TOK=/^(?:\[\[re:(\d+)\]\])?(?:\[\[file:([^|\]]*)\|([^|\]]*)\|([^\]]*)\]\])?([\s\S]*)$/;
+const parseBody=b=>{const m=TOK.exec(b||'')||[];return{re:m[1]?+m[1]:null,file:m[2]?{path:m[2],name:m[3],mime:m[4]}:null,text:m[5]||''}};
+const dayLab=d=>{const x=new Date(d),t=new Date(),y=new Date(t-864e5),s=z=>z.toDateString();return s(x)===s(t)?'Aujourd’hui':s(x)===s(y)?'Hier':x.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+async function mediaBox(f){
+  const u=await voiceUrl(f.path);if(!u)return '<em>Média supprimé ou indisponible</em>';
+  const e=esc(u),n=esc(f.name||'fichier'),t=f.mime||'';
+  if(t.startsWith('image/'))return `<img class="cm-img" src="${e}" alt="${n}" data-open="${e}" data-n="${n}">`;
+  if(t.startsWith('video/'))return `<video controls preload="metadata" src="${e}" style="max-width:100%;border-radius:10px"></video>`;
+  if(t.startsWith('audio/'))return `<audio controls preload="none" src="${e}"></audio>`;
+  return `<a class="btn sm alt cm-file" href="${e}" target="_blank" rel="noopener" download="${n}">📎 ${n}</a>`;
+}
+async function chatHtml(ms,pm){
+  const byId=new Map(ms.map(m=>[+m.id,m]));let last='';const out=[];
+  for(const m of ms){
+    const day=new Date(m.created_at).toDateString();
+    if(day!==last){out.push(`<div class="day-sep"><span>${esc(dayLab(m.created_at))}</span></div>`);last=day}
+    const P=parseBody(m.body),f=m.message_type==='voice'&&m.media_path?{path:m.media_path,name:'Message vocal',mime:m.mime_type||'audio/webm'}:P.file,p=pm.get(m.sender),mine=m.sender===user.id,u=avUrl(p?.avatar_path);
+    let rep='';
+    if(P.re){const o=byId.get(P.re);if(o){const op=parseBody(o.body),on=pm.get(o.sender)?.full_name||'Membre';rep=`<a class="rep-pill" href="#" data-goto="${o.id}"><b>${esc(on)}</b> ${esc((op.text||(op.file?'📎 '+op.file.name:'')||(o.message_type==='voice'?'🎙️ Vocal':'')).slice(0,80))}</a>`}else rep='<span class="rep-pill">Message d’origine indisponible</span>'}
+    out.push(`<div class="efx-group-message ${mine?'mine':''}" id="m${m.id}"><span class="efx-group-avatar">${u?`<img src="${esc(u)}" alt="">`:'👤'}</span><div class="efx-group-bubble cmb">${rep}<div class="cm-h"><b>${mine?'Moi':esc(p?.full_name||'Membre')}</b><span class="small">${fdt(m.created_at)}</span><button type="button" class="cm-re" data-re="${m.id}" title="Répondre" aria-label="Répondre">↩</button>${admin&&f?`<button type="button" class="cm-del" data-del="${m.id}" title="Supprimer ce média" aria-label="Supprimer ce média">🗑</button>`:''}</div>${f?await mediaBox(f):''}${P.text?`<p>${esc(P.text)}</p>`:''}</div></div>`);
+  }
+  return out.join('')||'<p class="small">Aucun message. Écrivez le premier !</p>';
+}
+// o: {log, form, input, getMsgs(), send(body), upload(file)->{path,name,mime}, del(id)}
+function chatSetup(o){
+  let reply=null,msgs=[],pm=new Map(),last='';
+  const strip=document.createElement('div');strip.className='rep-strip';strip.hidden=true;o.form.parentNode.insertBefore(strip,o.form);
+  const fi=document.createElement('input');fi.type='file';fi.hidden=true;fi.accept='image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip';
+  const fb=document.createElement('button');fb.type='button';fb.className='btn alt';fb.textContent='📎 Fichier';fb.onclick=()=>fi.click();
+  fi.onchange=()=>{fb.textContent=fi.files[0]?'📎 '+fi.files[0].name.slice(0,18):'📎 Fichier'};
+  o.form.append(fi,fb);
+  const setReply=r=>{reply=r;strip.hidden=!r;strip.innerHTML=r?`<span>↩ Réponse à <b>${esc(r.name)}</b> : ${esc(r.snip)}</span><button type="button" class="btn sm alt" id="rep-x">✕</button>`:'';$('#rep-x')?.addEventListener('click',()=>setReply(null))};
+  const draw=async force=>{
+    if(!document.body.contains(o.log))return false;
+    const r=await o.getMsgs();msgs=r.ms;pm=r.pm;
+    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0);
+    if(!force&&sig===last)return true;last=sig;
+    const near=o.log.scrollTop+o.log.clientHeight>=o.log.scrollHeight-60||!o.log.dataset.init;
+    o.log.innerHTML=await chatHtml(msgs,pm);if(near){o.log.scrollTop=o.log.scrollHeight;o.log.dataset.init=1}
+    return true;
+  };
+  o.log.onclick=async e=>{
+    const re=e.target.closest('[data-re]'),dl=e.target.closest('[data-del]'),go=e.target.closest('[data-goto]'),im=e.target.closest('[data-open]');
+    if(im){e.preventDefault();return openMedia(im.dataset.open,'image',im.dataset.n)}
+    if(go){e.preventDefault();return document.getElementById('m'+go.dataset.goto)?.scrollIntoView({behavior:'smooth',block:'center'})}
+    if(re){const m=msgs.find(x=>String(x.id)===re.dataset.re);if(!m)return;const P=parseBody(m.body);setReply({id:m.id,name:pm.get(m.sender)?.full_name||'Membre',snip:(P.text||(P.file?'📎 '+P.file.name:'🎙️ Vocal')).slice(0,60)});o.input.focus();return}
+    if(dl){if(!confirm('Supprimer définitivement ce média / message ?'))return;try{await o.del(+dl.dataset.del);toast('Supprimé');await draw(true)}catch(x){toast(x.message||'Suppression impossible',1)}}
+  };
+  o.form.onsubmit=async e=>{
+    e.preventDefault();const text=o.input.value.trim(),file=fi.files[0];if(!text&&!file)return;
+    try{
+      let body='';if(reply)body+=`[[re:${reply.id}]]`;
+      if(file){if(file.size>100*1024*1024)return toast('Fichier limité à 100 Mo',1);const f=await o.upload(file);body+=`[[file:${f.path}|${f.name.replace(/[|\]]/g,'_')}|${f.mime}]]`}
+      body+=text;o.input.value='';fi.value='';fb.textContent='📎 Fichier';setReply(null);
+      await o.send(body);await draw(true);
+    }catch(x){toast(x.message||'Envoi impossible',1)}
+  };
+  return{draw,fileMeta:async(file,pathFn)=>{const p=pathFn(file),u=await db.storage.from('group-media').upload(p,file,{contentType:file.type||'application/octet-stream'});if(u.error)throw u.error;return{path:p,name:file.name,mime:file.type||'application/octet-stream'}}};
+}
+const fileUp=async(file,prefix)=>{const p=`${prefix}/${user.id}/${Date.now()}_${safeName(file.name)}`,u=await db.storage.from('group-media').upload(p,file,{contentType:file.type||'application/octet-stream'});if(u.error)throw u.error;return{path:p,name:file.name,mime:file.type||'application/octet-stream'}};
+const profMap=async ids=>{ids=[...new Set(ids.filter(Boolean))];const ps=ids.length?await q(db.from('profiles').select('id,full_name,avatar_path').in('id',ids)):[];return new Map(ps.map(p=>[p.id,p]))};
+
+// Discussions directes / projets (remplace l'affichage d'origine)
+R.discussion=async id=>{
+  if(need())return;if(!user)return loginCard('Discussion');id=+id;clearInterval(_dc);
+  const c=((await db.rpc('my_chats')).data||[]).find(x=>x.id===id);
+  if(!c&&!admin)return set('<div class="card narrow"><h2>Discussion</h2><p>Cette conversation n’est pas disponible.</p><a class="btn" href="#/messages">Retour à la messagerie</a></div>');
+  set(`<a href="#/messages" class="small">Retour à la messagerie</a><section class="spcard"><h2>Page : Discussion — ${esc(c?.title||'Discussion')}</h2><div class="tiles"><a class="tile" href="#/discussion/${id}">${ico('msg')}<span>Discussion</span></a><a class="tile" href="#/live">${ico('radio')}<span>LIVE</span></a></div><div id="cm" class="efx-group-chat"></div><form id="cs" class="efx-group-composer"><input name="body" maxlength="900" placeholder="Votre message…" autocomplete="off"><button class="btn">Envoyer</button><button class="btn alt" type="button" id="cv-rec">🎙️ Vocal</button></form></section>`);
+  const S=chatSetup({log:$('#cm'),form:$('#cs'),input:$('#cs [name=body]'),
+    getMsgs:async()=>{const ms=((await db.rpc('chat_messages_view',{p_chat:id})).data||[]).slice().reverse().map(m=>({...m,id:m.id??m.message_id}));const pm=await profMap(ms.map(m=>m.sender));ms.forEach(m=>{const p=pm.get(m.sender)||{};p.full_name=p.full_name||m.full_name;pm.set(m.sender,p)});await db.rpc('mark_chat_read',{p_chat:id});return{ms,pm}},
+    send:async b=>{const r=await db.rpc('send_chat_message',{p_chat:id,p_body:b});if(r.error)throw r.error},
+    upload:f=>fileUp(f,'chats/'+id),
+    del:async mid=>{const r=await db.rpc('efx_delete_chat_message',{p_id:mid});if(r.error)throw r.error}});
+  if(_replyDraft){$('#cs [name=body]').value=_replyDraft;_replyDraft=''}
+  await S.draw(true);
+  _dc=setInterval(()=>{if(!location.hash.startsWith('#/discussion/'+id))clearInterval(_dc);else if(!document.hidden)S.draw()},8000);
+  $('#cv-rec').onclick=()=>voiceToggle($('#cv-rec'),async blob=>{const f=await fileUp(new File([blob],'vocal.webm',{type:blob.type}),'chats/'+id);const r=await db.rpc('send_chat_message',{p_chat:id,p_body:`[[file:${f.path}|Message vocal|${f.mime}]]`});if(r.error)throw r.error;S.draw(true)});
+};
+
+// Groupes : on remplace le journal de discussion et les envois par le rendu commun
+const _GR2=R.groupes;
+R.groupes=async a=>{
+  await _GR2(a);
+  const m=/^#\/groupes\/(\d+)/.exec(location.hash);
+  if(!m){return communities()}
+  const gid=+m[1],log=$('#group-log'),form=$('#group-send');if(!log||!form)return;
+  const input=form.body;input.removeAttribute('required');
+  const S=chatSetup({log,form,input,
+    getMsgs:async()=>{const ms=await q(db.from('discussion_group_messages').select('id,sender,body,created_at,message_type,media_path,mime_type').eq('group_id',gid).order('id',{ascending:true}).limit(300));const pm=await profMap(ms.map(x=>x.sender));return{ms,pm}},
+    send:async b=>{const r=await db.rpc('send_efx_group_message',{p_group:gid,p_body:b});if(r.error)throw r.error},
+    upload:async f=>{const meta=await fileUp(f,String(gid));const ins=await db.from('discussion_group_media').insert({group_id:gid,sender:user.id,file_name:f.name,file_path:meta.path,mime_type:meta.mime,file_size:f.size});if(ins.error)throw ins.error;return meta},
+    del:async mid=>{const r=await db.rpc('efx_delete_group_message',{p_id:mid});if(r.error)throw r.error}});
+  await S.draw(true);
+  const iv=setInterval(()=>{if(!document.body.contains(log)){clearInterval(iv);return}if(!document.hidden)S.draw()},8000);
+  // l'onglet Médias : suppression par l'administrateur
+  if(admin){
+    const media=await q(db.from('discussion_group_media').select('id').eq('group_id',gid).order('id',{ascending:false}).limit(80));
+    $('#app').querySelectorAll('.efx-group-media').forEach((art,i)=>{const mm=media[i];if(!mm)return;const b=document.createElement('button');b.className='btn sm danger';b.textContent='🗑 Supprimer';b.onclick=async()=>{if(!confirm('Supprimer ce média ?'))return;const r=await db.rpc('efx_delete_group_media',{p_id:mm.id});r.error?toast(r.error.message,1):(toast('Média supprimé'),route())};art.appendChild(b)});
+  }
+  // le formulaire « Partager » de l'onglet Médias poste aussi le média dans la discussion
+  const up=$('#group-upload');
+  if(up)up.onsubmit=async ev=>{ev.preventDefault();const file=up.file.files[0];if(!file)return;if(file.size>100*1024*1024)return toast('Fichier limité à 100 Mo',1);try{const meta=await fileUp(file,String(gid));const ins=await db.from('discussion_group_media').insert({group_id:gid,sender:user.id,file_name:file.name,file_path:meta.path,mime_type:meta.mime,file_size:file.size});if(ins.error)throw ins.error;await db.rpc('send_efx_group_message',{p_group:gid,p_body:`[[file:${meta.path}|${file.name.replace(/[|\]]/g,'_')}|${meta.mime}]]`});toast('Média partagé');route()}catch(x){toast(x.message||'Échec',1)}};
+};
+// Communautés : tous les groupes d'un établissement réunis, avec son groupe général
+async function communities(){
+  const[gs,es]=await Promise.all([q(db.from('discussion_groups').select('*').order('group_type').order('title')),q(db.from('establishments').select('id,name').order('name'))]);
+  const grid=$('#app .grid');if(!grid)return;
+  const en=new Map(es.map(e=>[e.id,e.name])),ped=gs.filter(g=>!g.establishment_id),by=new Map();
+  gs.filter(g=>g.establishment_id).forEach(g=>{if(!by.has(g.establishment_id))by.set(g.establishment_id,[]);by.get(g.establishment_id).push(g)});
+  const gcard=g=>`<div class="row" style="justify-content:space-between;margin:.25rem 0"><span>${g.group_type==='establishment'?'⭐ Groupe général':esc(g.title)}</span><span><a class="btn sm" href="#/groupes/${g.id}">Ouvrir</a>${admin&&['establishment','establishment_custom'].includes(g.group_type)?` <button class="btn sm danger" data-gdel="${g.id}">Supprimer</button>`:''}</span></div>`;
+  grid.outerHTML=`<h3 class="sep">Espaces pédagogiques</h3><div class="grid">${ped.map(g=>`<article class="card"><h3>${esc(g.title)}</h3><span class="tag">${esc(String(g.group_type).replaceAll('_',' '))}</span><br><a class="btn sm" href="#/groupes/${g.id}">Ouvrir le groupe</a></article>`).join('')||'<p>Aucun groupe.</p>'}</div><h3 class="sep">Communautés des établissements</h3><div class="grid">${[...by.entries()].map(([id,list])=>`<article class="card"><h3>${esc(en.get(id)||'Établissement '+id)}</h3>${list.sort((a,b)=>(b.group_type==='establishment')-(a.group_type==='establishment')).map(gcard).join('')}<a class="small" href="#/etablissement/${id}">Voir l’établissement</a></article>`).join('')||'<p>Aucune communauté.</p>'}</div>`;
+  $('#app').querySelectorAll('[data-gdel]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer définitivement ce groupe et son contenu ?'))return;const r=await db.rpc('delete_efx_establishment_group',{p_group:+b.dataset.gdel});r.error?toast(r.error.message,1):(toast('Groupe supprimé'),route())});
+}
+
+// ---------- Espace : bouton vers le groupe correspondant + discussion ----------
+const _ES=R.espace;
+R.espace=async arg=>{
+  const[key,tab]=keyOf(arg).split('|');
+  if(tab==='discussion'||tab==='groupe'){
+    if(need()||needSub('Espace'))return;
+    const role=await spaceRole(key);if(!role)return set(denied);
+    const t=await spaceTitle(key),r=await db.rpc('efx_open_space_group',{p_space:key,p_title:'Groupe · '+t});
+    if(!r.error&&r.data){location.hash='#/groupes/'+r.data;return}
+    // repli : discussion intégrée de l'espace
+    return chatTabNew(key,`<p><a class="small" href="#/espace/${encodeURIComponent(key)}">← ${esc(t)}</a></p><h2>Discussion</h2>`);
+  }
+  await _ES(arg);
+  if(!tab&&$('#app section.spcard h2'))$('#app section.spcard h2').insertAdjacentHTML('afterend',`<p><a class="btn" href="#/espace/${encodeURIComponent(key+'|groupe')}">👥 Groupe de discussion de l’espace</a></p>`);
+};
+async function chatTabNew(key,head){
+  const mm=new Map(((await db.rpc('efx_space_members',{p_space:key})).data||[]).map(m=>[m.user_id,m]));
+  set(head+`<div id="sp-log" class="efx-group-chat"></div><form id="sp-send" class="efx-group-composer"><input name="b" maxlength="900" placeholder="Votre message…" autocomplete="off"><button class="btn">Envoyer</button><button class="btn alt" type="button" id="sp-rec">🎙️ Vocal</button></form>`);
+  const S=chatSetup({log:$('#sp-log'),form:$('#sp-send'),input:$('#sp-send [name=b]'),
+    getMsgs:async()=>({ms:(await q(db.from('space_messages').select('*').eq('space_key',key).order('id',{ascending:true}).limit(300))),pm:mm}),
+    send:async b=>{const r=await db.from('space_messages').insert({space_key:key,body:b,message_type:'text'});if(r.error)throw r.error},
+    upload:f=>fileUp(f,'spaces/'+safeName(key)),
+    del:async id=>{const r=await db.from('space_messages').delete().eq('id',id);if(r.error)throw r.error}});
+  await S.draw(true);clearInterval(window.__spT);window.__spT=setInterval(()=>{if(!$('#sp-log')){clearInterval(window.__spT);return}if(!document.hidden)S.draw()},6000);
+  $('#sp-rec').onclick=()=>voiceToggle($('#sp-rec'),async blob=>{const f=await fileUp(new File([blob],'vocal.webm',{type:blob.type}),'spaces/'+safeName(key));const r=await db.from('space_messages').insert({space_key:key,body:`[[file:${f.path}|Message vocal|${f.mime}]]`});if(r.error)throw r.error;S.draw(true)});
+}
+
+// ---------- Tableau de bord : documents délivrés, suppressions, cahier, étapes et tarifs ----------
+let _docs=new Map();
+async function adminDocs(){
+  const[cs,as,ps]=await Promise.all([q(db.from('certificates').select('*').order('id',{ascending:false})),q(db.from('attestations').select('*').order('id',{ascending:false})),q(db.from('profiles').select('id,full_name'))]);
+  const nm=new Map(ps.map(p=>[p.id,p.full_name]));_docs=new Map();
+  const rows=[...cs.map(c=>({k:'certificat',r:c})),...as.map(a=>({k:'attestation',r:a}))];
+  rows.forEach(x=>_docs.set(x.k[0]+x.r.id,x));
+  set(`${adminBack}<h2>Attestations et certificats délivrés</h2><p class="small">Un document révoqué n’est plus vérifiable sur le site (code QR et page Vérification).</p><div class="tw"><table><tr><th>Type</th><th>N°</th><th>Titulaire</th><th>Date</th><th>État</th><th>Actions</th></tr>${rows.map(({k,r})=>{const id=k[0]+r.id,d=r.data||{},who=d._nom||d.nom||nm.get(r.user_id)||'';return `<tr><td>${k}</td><td>${esc(r.no)}</td><td>${esc(who)}</td><td>${r.created_at?dt(r.created_at):''}</td><td>${r.revoked_at?`<span style="color:var(--ko)">révoqué</span>${r.revoked_reason?' · '+esc(r.revoked_reason):''}`:'<span class="ok">valide</span>'}</td><td><button class="btn sm alt" data-op="${id}">Ouvrir</button> <button class="btn sm" data-dl="${id}">Télécharger</button> ${r.revoked_at?`<button class="btn sm" data-rs="${id}">Rétablir</button>`:`<button class="btn sm danger" data-rv="${id}">Révoquer</button>`}</td></tr>`}).join('')||'<tr><td colspan="6">Aucun document délivré.</td></tr>'}</table></div>`);
+  const pdf=async(id,open)=>{const x=_docs.get(id);window.__pdfOpen=open;try{x.k==='certificat'?await certPdf(x.r):await attPdf(x.r)}finally{window.__pdfOpen=false}};
+  $('#app').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>pdf(b.dataset.op,true));
+  $('#app').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>pdf(b.dataset.dl,false));
+  $('#app').querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{const x=_docs.get(b.dataset.rv),why=prompt('Motif de la révocation (facultatif)');if(why===null)return;const r=await db.rpc('efx_revoke_document',{p_kind:x.k,p_id:x.r.id,p_reason:why||null});r.error?toast(r.error.message,1):(toast('Document révoqué'),route())});
+  $('#app').querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{const x=_docs.get(b.dataset.rs);const r=await db.rpc('efx_restore_document',{p_kind:x.k,p_id:x.r.id});r.error?toast(r.error.message,1):(toast('Document rétabli'),route())});
+}
+window.efxSave=(doc,name)=>{if(window.__pdfOpen){window.open(doc.output('bloburl'),'_blank')}else doc.save(name)};
+
+const delCard=async()=>{
+  const pend=(await q(db.from('account_deletion_requests').select('id').eq('user_id',user.id).eq('status','pending')))[0];
+  return `<div class="card" id="del-card"><h3>Supprimer mon compte</h3>${pend?'<p>Votre demande de suppression est en cours d’examen par l’administrateur.</p>':'<p class="small">Votre demande sera transmise à l’administrateur, qui validera la suppression de votre compte et de vos données.</p><button class="btn danger" id="del-ask">Demander à supprimer mon compte</button>'}</div>`;
+};
+const bindDel=()=>$('#del-ask')?.addEventListener('click',async()=>{
+  if(!confirm('Demander la suppression définitive de votre compte ?'))return;
+  const r=await db.from('account_deletion_requests').insert({user_id:user.id,full_name:profile?.full_name||null,email:user.email});
+  if(r.error)return toast(r.error.message,1);
+  try{fetch('https://formsubmit.co/ajax/'+CFG.mail,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'EFX STUDYPLACE : demande de suppression de compte',nom:profile?.full_name||'',email:user.email,message:'Cet utilisateur demande la suppression de son compte. Validez-la dans Tableau de bord > Suppressions de compte.'})})}catch(e){}
+  toast('Demande envoyée à l’administrateur');route();
+});
+const _CO2=R.compte;
+R.compte=async()=>{await _CO2();if(!user||!$('#app'))return;$('#app').insertAdjacentHTML('beforeend',await delCard());bindDel()};
+const _PA=R.parametres;
+R.parametres=async(...a)=>{await _PA(...a);if(!user||!$('#app'))return;$('#app').insertAdjacentHTML('beforeend',await delCard());bindDel()};
+async function adminDeletions(){
+  const rows=await q(db.from('account_deletion_requests').select('*').order('id',{ascending:false}));
+  set(`${adminBack}<h2>Demandes de suppression de compte</h2><div class="tw"><table><tr><th>Date</th><th>Nom</th><th>E-mail</th><th>État</th><th></th></tr>${rows.map(x=>`<tr><td>${dt(x.created_at)}</td><td>${esc(x.full_name||'')}</td><td>${esc(x.email||'')}</td><td>${x.status==='pending'?'en attente':x.status==='done'?'supprimé':'refusé'}</td><td>${x.status==='pending'?`<button class="btn sm danger" data-ok="${x.id}">Valider la suppression</button> <button class="btn sm alt" data-no="${x.id}">Refuser</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5">Aucune demande.</td></tr>'}</table></div>`);
+  $('#app').querySelectorAll('[data-ok]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer définitivement ce compte et ses données ?'))return;const r=await db.rpc('efx_delete_account',{p_request:+b.dataset.ok});r.error?toast(r.error.message,1):(toast('Compte supprimé'),route())});
+  $('#app').querySelectorAll('[data-no]').forEach(b=>b.onclick=async()=>{const r=await db.from('account_deletion_requests').update({status:'rejected',handled_at:new Date().toISOString()}).eq('id',+b.dataset.no);r.error?toast(r.error.message,1):route()});
+}
+
+const CAHIER={v:'4.2',d:'16/12/2026',sections:[
+ ['1. Objet',['Plateforme numérique de révision, d’études, de formation et de remise à niveau pour élèves, étudiants, enseignants et établissements, utilisable sur téléphone, tablette et ordinateur (affichage adapté à la taille de l’écran, installable).']],
+ ['2. Acteurs et accès',['Administrateur : seul à gérer tarifs, moyens de paiement, validations, affectations, primes, paiements, documents délivrés et suppressions de compte ; enseignant par défaut dans tous les espaces ; gestionnaire par défaut de tous les établissements.','Étudiant, élève, enseignant, gestionnaire d’établissement : inscription par formulaire propre au profil, contenu présenté selon le profil.','Visiteur : aucun contenu sans inscription ou connexion.','Chaque utilisateur peut demander la suppression de son compte (Compte et Paramètres) ; l’administrateur est notifié et valide.']],
+ ['3. Abonnements et paiements',['Formules mensuelle, trimestrielle, semestrielle, annuelle pour chaque profil ; prix et critères modifiables dans le tableau de bord.','Moyens de paiement gérés dans le tableau de bord (MTN Mobile Money et Orange Money par défaut) ; validation des paiements par l’administrateur.','Agenda, formations, cours de répétition, live, groupes et fonctions d’ajout : abonnement actif obligatoire.']],
+ ['4. Espaces de formation et de répétition',['Chaque formation et chaque classe/niveau a sa page à tuiles : Présentation, Cours PDF, Vidéos, Images, Audios, Membres, Discussion (groupe de l’espace), LIVE, Formulaires, Évaluation, Notes.','Formulaires reliables à une formation ou à une classe ; étapes et tarifs modifiables par l’administrateur.','Gestion des espaces dans le tableau de bord : membres, enseignants, contenus, épreuves, affectations.']],
+ ['5. Évaluations',['Évaluation des membres par l’administrateur (/20), primes réservées aux moyennes ≥ 18/20.','Épreuves en ligne : fichier, durée, barème sur 20, question bonus ≤ 2, correction par question, notes publiées, PDF par matricule, rattrapage sous 48 h, 2/20 automatique, évaluation au moins toutes les 2 semaines.','Note finale = moyenne générale des évaluations, inscrite sur l’attestation ou le certificat avec le matricule.','Matricule AAEFXSP + 5 chiffres, unique et personnel, identique dans tous les espaces.']],
+ ['6. Rémunération des enseignants',['Taux fixé à l’affectation ; gain mensuel dès le premier téléversement et tant que l’enseignant est affecté ; primes ajoutées au salaire ; paiements et primes validés par l’administrateur seul ; consultation dans Mon compte.']],
+ ['7. Discussions et groupes',['Groupes par niveau/classe, par catégorie et généraux ; communautés d’établissement regroupant tous les groupes de l’établissement avec un groupe général.','Tous les espaces de discussion : messages texte, vocaux et fichiers intégrés dans la conversation (et listés dans l’onglet Médias) ; chaque message porte photo, nom, date, heure et flèche de réponse ; séparateur de jour ; réponses dans leur propre bulle avec aperçu du message cité.','Pas de message direct enseignant–élève (hors administrateur) ; suppression d’un média ou message par l’administrateur.']],
+ ['8. Établissements',['Enregistrement avec coordonnées du gestionnaire inscrit ; activités ajoutées/supprimées par le gestionnaire (et par l’administrateur) ; abonnement des utilisateurs à un établissement, participation aux activités et recrutements.']],
+ ['9. Produits et services',['Une page par produit et par service (présentation, médias en tuiles, ajout au panier) ; deux paniers (produits, services) ; paiement par les moyens du site ; commandes validées par l’administrateur.']],
+ ['10. Documents officiels',['Attestations et certificats : ouverture, téléchargement et révocation par l’administrateur ; un document révoqué n’est plus vérifiable (code QR, page Vérification).']],
+ ['11. Agenda, médias, assistant',['Agenda avec scan d’emploi du temps limité aux créneaux occupés ; lecteur multimédia du site ; photo de profil agrandissable et rognable.','Assistant EFX : explique le site et guide chaque utilisateur selon son profil et ses accès.']],
+ ['12. Contraintes techniques',['Application web une page (HTML, CSS, JavaScript), Supabase (base, authentification, stockage), PDF générés dans le navigateur, mode clair/sombre, français/anglais, politique de confidentialité.']]
+]};
+function cahierPdf(){
+  const doc=pdfNew(false);if(!doc)return;let y=20;
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(T_('Cahier des charges - EFX STUDYPLACE'),14,y);y+=7;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(T_('Version '+CAHIER.v+' - mis à jour le '+CAHIER.d),14,y);y+=9;
+  for(const[t,items]of CAHIER.sections){
+    if(y>PG.H-30){doc.addPage();y=20}
+    doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(T_(t),14,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10);
+    for(const it of items)for(const l of doc.splitTextToSize(T_('- '+it),PG.W-28)){if(y>PG.H-15){doc.addPage();y=20}doc.text(l,14,y);y+=5}
+    y+=3;
+  }
+  doc.save('cahier-des-charges-efx-studyplace.pdf');
+}
+function adminCahier(){
+  set(`${adminBack}<h2>Cahier des charges</h2><p class="small">Version ${CAHIER.v} · mis à jour le ${CAHIER.d} · visible uniquement par l’administrateur. Il suit l’évolution du site.</p><p><button class="btn" id="cah-dl">⬇ Télécharger en PDF</button></p>${CAHIER.sections.map(([t,it])=>`<div class="card"><h3>${esc(t)}</h3><ul>${it.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}`);
+  $('#cah-dl').onclick=cahierPdf;
+}
+R.cahier=()=>admin?(location.hash='#/admin/cahier'):set(denied);
+
+async function adminSteps(){
+  const[fs,rp,fee]=await Promise.all([q(db.from('forms').select('*').eq('is_formation',true).order('id',{ascending:false})),q(db.from('repetition_plans').select('*').order('id',{ascending:false})),q(db.from('settings').select('*').eq('key','fee_repetition'))]);
+  set(`${adminBack}<h2>Étapes et tarifs</h2><h3>Formations</h3>${fs.map(f=>`<form class="card" data-fid="${f.id}"><h4>${esc(f.title)}</h4><div class="fields"><label>Titre<input name="title" value="${esc(f.title)}" required></label><label>Durée<input name="duration" value="${esc(f.duration||'')}"></label><label>Frais (FCFA)<input name="fee" type="number" min="0" value="${f.payment_amount||0}"></label></div><label>Étapes (une par ligne)<textarea name="steps" rows="5">${esc((f.steps||[]).join('\n'))}</textarea></label><button class="btn sm">Enregistrer</button></form>`).join('')||'<p>Aucune formation.</p>'}
+  <h3 class="sep">Cours de répétition</h3><form id="fee-f" class="card"><label>Tarif unique par défaut (FCFA)<input name="fee" type="number" min="0" value="${esc(fee[0]?.value||'0')}"></label><button class="btn sm">Enregistrer</button></form><div class="tw"><table><tr><th>Formule</th><th>Prix (FCFA)</th><th></th></tr>${rp.map(p=>`<tr><td><input data-rl="${p.id}" value="${esc(p.label)}"></td><td><input data-rp="${p.id}" type="number" min="0" value="${p.price}"></td><td><button class="btn sm" data-rsv="${p.id}">Enregistrer</button></td></tr>`).join('')||'<tr><td colspan="3">Aucune formule (ajoutez-en dans Tarifs).</td></tr>'}</table></div>`);
+  $('#app').querySelectorAll('[data-fid]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const r=await db.from('forms').update({title:f.title.value.trim(),duration:f.duration.value||null,payment_amount:Math.max(0,+f.fee.value||0),steps:f.steps.value.split('\n').map(x=>x.trim()).filter(Boolean)}).eq('id',+f.dataset.fid);r.error?toast(r.error.message,1):toast('Formation mise à jour')});
+  $('#fee-f').onsubmit=async e=>{e.preventDefault();const r=await db.from('settings').upsert({key:'fee_repetition',value:String(Math.max(0,+e.target.fee.value||0))});r.error?toast(r.error.message,1):toast('Tarif enregistré')};
+  $('#app').querySelectorAll('[data-rsv]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.rsv,r=await db.from('repetition_plans').update({label:$(`[data-rl="${id}"]`).value.trim(),price:Math.max(0,+$(`[data-rp="${id}"]`).value||0)}).eq('id',id);r.error?toast(r.error.message,1):toast('Tarif mis à jour')});
+}
+window.EFX_SPACE_OPTS='';
+async function preloadSpaceOpts(){
+  const fs=await q(db.from('forms').select('id,title').eq('is_formation',true).order('title'));
+  window.EFX_SPACE_OPTS=`<optgroup label="Formations">${fs.map(f=>`<option value="f:${f.id}">${esc(f.title)}</option>`).join('')}</optgroup><optgroup label="Cours de répétition">${repKeys().map(([,k])=>`<option value="r:${esc(k)}">${esc(repName(k))}</option>`).join('')}</optgroup>`;
+}
+// Formulaires reliés : affichage dans l'espace
+const _ES2=R.espace;
+R.espace=async arg=>{
+  const[key,tab]=keyOf(arg).split('|');
+  await _ES2(arg);
+  if(tab==='formulaires'&&$('#app h2')){
+    const fs=await q(db.from('forms').select('id,title,description').eq('space_key',key).eq('is_active',true));
+    if(fs.length)$('#app').insertAdjacentHTML('beforeend',`<h3>Formulaires de l’espace</h3><div class="grid">${fs.map(f=>`<div class="card"><h3>${esc(f.title)}</h3><p>${esc(f.description||'')}</p><a class="btn sm" href="#/candidature/f${f.id}">Remplir</a></div>`).join('')}</div>`);
+  }
+};
+
+// ---------- Produits et services : pages, paniers, paiement ----------
+const cartCount=async t=>(await q(db.from('cart_items').select('id').eq('cart_type',t))).length;
+async function addToCart(type,ref,title,price,qty){
+  if(!user)return location.hash='#/connexion';
+  const ex=(await q(db.from('cart_items').select('*').eq('cart_type',type).eq('item_ref',ref)))[0];
+  const r=ex?await db.from('cart_items').update({qty:ex.qty+qty}).eq('id',ex.id):await db.from('cart_items').insert({cart_type:type,item_ref:ref,title,unit_price:price||0,qty});
+  r.error?toast(r.error.message,1):toast('Ajouté au panier');
+}
+function mediaTiles(list,tab,base,extra){
+  const T=encodeURIComponent,tile=(id,l,ic)=>`<a class="tile" href="#/${base}/${T(extra+'|'+id)}">${ico(ic)}<span>${l}</span></a>`;
+  return tile('presentation','Présentation','info')+tile('photos','Photos','image')+tile('videos','Vidéos','video')+tile('docs','Documents','file')+`<a class="tile" href="#/panier/${base==='produit'?'product':'service'}">${ico('clip')}<span>Panier</span></a>`;
+}
+const mediaTab=(list,tab)=>{const K={photos:['image'],videos:['video'],docs:['pdf','word','excel','powerpoint','autre','audio']}[tab]||[];const l=list.filter(c=>K.includes(c.kind));return `<div class="grid">${l.map(c=>c.kind==='image'&&c.file_path?`<div class="card"><h3>${esc(c.title)}</h3><button class="btn sm" onclick="openFile(${c.id})">Ouvrir</button></div>`:contentCard(c)).join('')||'<p>Aucun média.</p>'}</div>`};
+R.produit=async arg=>{
+  if(need())return;const[id,tab]=keyOf(arg).split('|');await loadAll();
+  const c=_c.find(x=>x.id===+id&&x.section==='service'&&canSee(x));if(!c)return set('<div class="card"><p>Produit introuvable.</p><a class="btn" href="#/services">Produits et services</a></div>');
+  const media=_c.filter(x=>x.section==='service'&&canSee(x)&&(x.id===c.id||(x.service_key===c.service_key&&x.title===c.title)));
+  const T=encodeURIComponent,back=`<p><a class="small" href="#/produit/${c.id}">← Page : Produit — ${esc(c.title)}</a></p>`;
+  if(!tab)return set(`<section class="spcard"><h2>Page : Produit — ${esc(c.title)}</h2><div class="tiles">${mediaTiles(media,'',"produit",String(c.id))}</div></section>`);
+  if(tab==='presentation')return set(`${back}<h2>Présentation</h2><div class="card"><p>${esc(c.description||'')}</p><p class="small">${esc([c.annee_academique,c.filiere,c.niveau].filter(Boolean).join(' · '))}</p><p><b>${c.price?fmt(c.price):'Prix sur devis'}</b></p><div class="row"><label>Quantité<input id="pq" type="number" min="1" value="1" style="max-width:6rem"></label><button class="btn" id="pa">🛒 Ajouter au panier</button><a class="btn alt" href="#/panier/product">Voir mon panier</a></div></div>`),$('#pa').onclick=()=>addToCart('product','c:'+c.id,c.title,c.price||0,Math.max(1,+$('#pq').value||1));
+  return set(`${back}<h2>${tab==='photos'?'Photos':tab==='videos'?'Vidéos':'Documents'}</h2>${mediaTab(media,tab)}`);
+};
+R.service=async arg=>{
+  if(need())return;const raw=keyOf(arg);
+  // clé du service = « Catégorie|Titre » ; l'onglet suit « ## »
+  const[k2,t2]=raw.split('##'),skey=k2,sTitle=skey.split('|')[1]||skey.split('|')[0];await loadAll();
+  const sv=(await q(db.from('services').select('*').eq('title',sTitle)))[0]||{},media=_c.filter(x=>x.section==='service'&&canSee(x)&&x.service_key===skey);
+  const E=encodeURIComponent,link=t=>`#/service/${E(skey+(t?'##'+t:''))}`,tile=(id,l,ic)=>`<a class="tile" href="${link(id)}">${ico(ic)}<span>${l}</span></a>`;
+  const back=`<p><a class="small" href="${link('')}">← Page : Service — ${esc(sTitle)}</a></p>`;
+  if(!t2)return set(`<section class="spcard"><h2>Page : Service — ${esc(sTitle)}</h2><div class="tiles">${tile('presentation','Présentation','info')}${tile('photos','Photos','image')}${tile('videos','Vidéos','video')}${tile('docs','Documents','file')}<a class="tile" href="#/panier/service">${ico('clip')}<span>Panier</span></a></div></section>`);
+  if(t2==='presentation'){set(`${back}<h2>Présentation</h2><div class="card"><p>${esc(sv.description||'Service proposé par EFX STUDYPLACE.')}</p><p><b>${sv.price?fmt(sv.price):'Prix sur devis'}</b></p><div class="row"><label>Quantité<input id="pq" type="number" min="1" value="1" style="max-width:6rem"></label><button class="btn" id="pa">🛒 Ajouter au panier</button><a class="btn alt" href="#/panier/service">Voir mon panier</a></div></div>`);return $('#pa').onclick=()=>addToCart('service','s:'+skey,sTitle,sv.price||0,Math.max(1,+$('#pq').value||1))}
+  set(`${back}<h2>${t2==='photos'?'Photos':t2==='videos'?'Vidéos':'Documents'}</h2>${mediaTab(media,t2)}`);
+};
+R.panier=async arg=>{
+  if(need())return;const type=keyOf(arg)==='service'?'service':'product';
+  const items=await q(db.from('cart_items').select('*').eq('cart_type',type).order('id')),total=items.reduce((s,i)=>s+(+i.unit_price||0)*i.qty,0);
+  const tabs=`<div class="tabs"><a class="btn sm ${type==='product'?'':'alt'}" href="#/panier/product">🛒 Panier produits</a><a class="btn sm ${type==='service'?'':'alt'}" href="#/panier/service">🛠️ Panier services</a><a class="btn sm alt" href="#/services">Continuer mes achats</a></div>`;
+  set(`<h2>Mon panier ${type==='product'?'de produits':'de services'}</h2>${tabs}${items.length?`<div class="tw"><table><tr><th>Article</th><th>Prix</th><th>Qté</th><th>Total</th><th></th></tr>${items.map(i=>`<tr><td>${esc(i.title)}</td><td>${i.unit_price?fmt(i.unit_price):'sur devis'}</td><td><input type="number" min="1" value="${i.qty}" data-q="${i.id}" style="max-width:5rem"></td><td>${fmt((+i.unit_price||0)*i.qty)}</td><td><button class="btn sm danger" data-x="${i.id}">Retirer</button></td></tr>`).join('')}</table></div><p><b>Total : ${fmt(total)}</b></p>
+  <form id="co" class="card"><h3>Commander</h3><div class="fields"><label>Nom<input name="name" value="${esc(profile?.full_name||'')}" required></label><label>Téléphone<input name="phone" type="tel" value="${esc(profile?.phone||'')}" required></label></div>${total>0?`<label>Moyen de paiement<select name="meth">${payOpts()}</select></label><p id="co-ins" class="card"></p><label>Référence de la transaction<input name="ref" required minlength="4"></label>`:'<p class="small">Articles sur devis : l’administrateur vous recontactera.</p>'}<button class="btn">${total>0?'Payer et commander':'Envoyer la commande'}</button></form>`:'<p>Votre panier est vide.</p>'}`);
+  if(!items.length)return;
+  const ins=()=>{const f=$('#co');if(!f.meth)return;const m=payM(f.meth.value);$('#co-ins').innerHTML=`Envoyez <b>${fmt(total)}</b> au <b>${esc(m.number)}</b> (${esc(m.label)}) puis saisissez la référence reçue.${m.instructions?' '+esc(m.instructions):''}`};
+  $('#co').onchange=ins;ins();
+  $('#app').querySelectorAll('[data-q]').forEach(i=>i.onchange=async()=>{await db.from('cart_items').update({qty:Math.max(1,+i.value||1)}).eq('id',+i.dataset.q);route()});
+  $('#app').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{await db.from('cart_items').delete().eq('id',+b.dataset.x);route()});
+  $('#co').onsubmit=async e=>{
+    e.preventDefault();const f=e.target;let pid=null;
+    if(total>0){const p=await db.from('payments').insert({user_id:user.id,plan_id:'cart-'+type+'-'+Date.now(),amount:total,method:f.meth.value,tx_ref:f.ref.value.trim()}).select('id').single();if(p.error)return toast(p.error.code==='23505'?'Cette référence a déjà été utilisée':p.error.message,1);pid=p.data.id}
+    const o=await db.from('orders').insert(items.map(i=>({user_id:user.id,service_key:i.item_ref,title:i.title,name:f.name.value.trim(),phone:f.phone.value.trim(),quantity:i.qty,details:'Panier '+(type==='product'?'produits':'services')+(pid?' · paiement n° '+pid:' · sur devis'),payment_id:pid})));
+    if(o.error)return toast(o.error.message,1);
+    await db.from('cart_items').delete().eq('cart_type',type);toast(pid?'Commande enregistrée : paiement en cours de vérification':'Commande envoyée');location.hash='#/compte';
+  };
+};
+const _SV=R.services;
+R.services=async a=>{await _SV(a);if($('#app h2'))$('#app h2').insertAdjacentHTML('afterend','<p class="row"><a class="btn sm" href="#/panier/product">🛒 Panier produits</a><a class="btn sm" href="#/panier/service">🛠️ Panier services</a></p>')};
+
+// ---------- Administration : nouveaux onglets ----------
+const _AD2=R.admin;
+R.admin=async tab=>{
+  if(['documents','suppressions','cahier','etapes-tarifs','moyens-paiement'].includes(tab)){
+    if(need())return;if(!admin)return set('<div class="card narrow"><h2>Accès réservé</h2></div>');
+    return tab==='documents'?adminDocs():tab==='suppressions'?adminDeletions():tab==='cahier'?adminCahier():tab==='etapes-tarifs'?adminSteps():adminPayMethods();
+  }
+  if(tab==='formulaires')await preloadSpaceOpts();
+  return _AD2(tab);
+};
+
+// ---------- Assistant EFX : guide selon le profil et les accès ----------
+window.efxGuide=()=>{
+  if(!user)return 'Pour commencer : choisissez votre profil (étudiant, élève, enseignant ou établissement), créez votre compte puis connectez-vous. Sans compte, aucun contenu n’est accessible. Ensuite, abonnez-vous pour débloquer toutes les rubriques.';
+  const st=admin?'admin':profile?.statut||'etudiant',ab=(sub||admin)?'Votre abonnement est actif.':'Vous n’avez pas d’abonnement actif : rendez-vous dans Abonnement pour accéder à l’agenda, aux formations, aux cours de répétition, au live et aux groupes.';
+  const common='Mon compte : photo, matricule, documents et demande de suppression. Services : pages produits/services et paniers. Vérification : contrôle d’un certificat ou d’une attestation.';
+  const by={
+    admin:'Vous êtes administrateur : le tableau de bord vous permet de gérer contenus, utilisateurs, tarifs et moyens de paiement, validations, espaces de répétition, évaluations, paie et primes, documents délivrés (ouvrir, télécharger, révoquer), suppressions de compte et cahier des charges.',
+    etudiant:'Profil étudiant : cours par filière et niveau, Culture, Formations et Cours de répétition (inscription puis page de l’espace avec contenus, épreuves, notes, discussion et live), agenda, groupes, projets, établissements.',
+    eleve:'Profil élève : cours de répétition de votre classe (page de l’espace avec contenus, épreuves à passer pendant la durée fixée, rattrapage sous 48 h, notes et moyenne générale), formations, agenda, groupes.',
+    enseignant:'Profil enseignant : postulez à une formation ou à un cours de répétition (ou acceptez une affectation), puis dans votre espace ajoutez des contenus, créez des épreuves, corrigez, publiez les notes ; suivez votre rémunération dans Mon compte. Vous échangez avec les autres enseignants dans les groupes.',
+    etablissement:'Profil établissement : présentez votre établissement, gérez ses activités et recrutements, animez la communauté et ses groupes.'
+  };
+  return `${by[st]||by.etudiant} ${ab} ${common}`;
+};
+const _small0=small;
+small=function(n){
+  if(/(^|\b)(guide|guide moi|guidez moi|mon guide|que puis je faire|que peux je faire|mes acces|mes droits|comment utiliser|comment ca marche|fonctionnement du site|mode d emploi|par ou commencer|comment demarrer|aide moi a utiliser)(\b|$)/.test(n))return efxGuide();
+  return _small0(n);
+};
+
 // ---------- Démarrage ----------
 const _route=route;
-route=function(){window.__efxRouted=1;return _route.apply(this,arguments)};
+route=function(){window.__efxRouted=1;if(admin&&db&&!window.__delChk){window.__delChk=1;q(db.from('account_deletion_requests').select('id').eq('status','pending')).then(r=>r.length&&toast(r.length+' demande(s) de suppression de compte en attente (Tableau de bord > Suppressions)')).catch(()=>{})}return _route.apply(this,arguments)};
 loadPlans().finally(()=>{if(/^#\/(abonnement|modalites)/.test(location.hash)&&window.__efxRouted)route();if(!db)route()});
 setTimeout(()=>{if(!window.__efxRouted)route()},2500);
 })();
