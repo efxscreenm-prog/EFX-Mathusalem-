@@ -267,7 +267,7 @@ button:disabled,.btn:disabled{animation:none}
   EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
   <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
   <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
-<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.0</div>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.1</div>
 </footer>
 <button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
 <div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
@@ -3278,12 +3278,13 @@ async function autoPay(paymentId,phone,box){
   const err=r.error?(await (r.error.context?.json?.().catch(()=>null)))?.error||r.error.message:r.data?.error;
   if(err){say(`<span style="color:var(--ko)">${esc(err)}</span>`);return false}
   say(`📲 <b>Validez le paiement sur votre téléphone</b> (code PIN).${r.data.ussd_code?`<br>Pas de demande reçue ? Composez ${esc(r.data.ussd_code)}.`:''}<br><span class="small">Cette page se met à jour automatiquement. Ne la fermez pas.</span>`);
-  const t0=Date.now();
+  const t0=Date.now();let errs=0;
   while(Date.now()-t0<4*60*1000){
     await new Promise(z=>setTimeout(z,4000));
     if(!box||!document.body.contains(box))return false;
     const c=await db.functions.invoke('campay-pay',{body:{action:'check',payment_id:paymentId}});
-    const st=c.data?.status;
+    const st=c.data?.status,detail=c.error?(await (c.error.context?.json?.().catch(()=>null)))?.error||c.error.message:c.data?.error||c.data?.detail;
+    if(st==='ERROR'||c.error||c.data?.error){if(++errs>=3){say(`<span style="color:var(--ko)">❌ Validation automatique impossible : ${esc(detail||'erreur inconnue')}.</span><br><span class="small">Si vous avez payé, votre paiement reste en attente : l’administrateur le validera.</span>`);return false}continue}
     if(st==='SUCCESSFUL'){say('✅ <b>Paiement confirmé.</b> Votre accès est activé.');toast('Paiement confirmé');setTimeout(()=>{location.hash='#/compte';location.reload()},1800);return true}
     if(st==='FAILED'){say('<span style="color:var(--ko)">❌ Paiement refusé ou annulé. Vous pouvez réessayer.</span>');return false}
     if(st==='MISMATCH'){say('<span style="color:var(--ko)">Le montant reçu est inférieur au montant attendu : contactez l’administrateur.</span>');return false}
