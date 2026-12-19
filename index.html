@@ -267,7 +267,7 @@ button:disabled,.btn:disabled{animation:none}
   EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
   <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
   <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
-<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.4.0</div>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.0</div>
 </footer>
 <button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
 <div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
@@ -2714,9 +2714,9 @@ const _AC=R.accueil;
 R.accueil=async()=>{
   await _AC();
   if(!db||!$('#ann'))return;
-  const rv=await q(db.from('site_reviews').select('display_name,rating,comment,created_at,avatar_path,is_anonymous').eq('approved',true).order('created_at',{ascending:false}).limit(6));
+  const rv=await q(db.from('site_reviews').select('display_name,rating,comment,created_at').eq('approved',true).order('created_at',{ascending:false}).limit(6));
   if(!$('#ann'))return;
-  $('#app').insertAdjacentHTML('beforeend',`<h2 class="sep">Avis et commentaires</h2><div class="grid">${rv.map(r=>`<article class="card"><div style="color:#d49a00">${'★'.repeat(Math.max(0,Math.min(5,+r.rating||0)))}${'☆'.repeat(5-Math.max(0,Math.min(5,+r.rating||0)))}</div>${revHead(r)}<p>${esc(r.comment||'')}</p><span class="small">${r.created_at?dt(r.created_at):''}</span></article>`).join('')||'<p class="small">Aucun avis pour le moment.</p>'}</div><p><a class="btn alt sm" href="#/apropos">Donner mon avis</a></p>`);
+  $('#app').insertAdjacentHTML('beforeend',`<h2 class="sep">Avis et commentaires</h2><div class="grid">${rv.map(r=>`<article class="card"><div style="color:#d49a00">${'★'.repeat(Math.max(0,Math.min(5,+r.rating||0)))}${'☆'.repeat(5-Math.max(0,Math.min(5,+r.rating||0)))}</div><b>${esc(r.display_name||'Visiteur')}</b><p>${esc(r.comment||'')}</p><span class="small">${r.created_at?dt(r.created_at):''}</span></article>`).join('')||'<p class="small">Aucun avis pour le moment.</p>'}</div><p><a class="btn alt sm" href="#/apropos">Donner mon avis</a></p>`);
 };
 
 // ---------- À propos + cahier des charges ----------
@@ -2880,13 +2880,14 @@ document.head.insertAdjacentHTML('beforeend','<style>.day-sep{text-align:center;
 const _lp0=loadPlans;
 loadPlans=async function(){
   await _lp0();
-  try{const r=await db.from('payment_methods').select('*').eq('is_active',true).order('sort');if(!r.error&&r.data&&r.data.length){PAYM.splice(0,PAYM.length,...r.data.map(x=>({key:x.id,label:x.label,number:x.number,instructions:x.instructions})))}}catch(e){}
+  try{const r=await db.from('payment_methods').select('*').eq('is_active',true).order('sort');window.EFX_AUTOPAY=!r.error&&!!(r.data||[]).some(x=>x.id==='auto');const rows=(r.data||[]).filter(x=>x.id!=='auto');if(!r.error&&rows.length){PAYM.splice(0,PAYM.length,...rows.map(x=>({key:x.id,label:x.label,number:x.number,instructions:x.instructions})))}}catch(e){}
 };
 async function adminPayMethods(){
-  const rows=await q(db.from('payment_methods').select('*').order('sort'));
-  set(`${adminBack}<h2>Moyens de paiement</h2><p class="small">Ils s’affichent dans tous les paiements du site (abonnements, candidatures, paniers). Sans moyen actif, MTN Mobile Money et Orange Money restent proposés.</p>
+  const all=await q(db.from('payment_methods').select('*').order('sort')),rows=all.filter(x=>x.id!=='auto'),au=all.find(x=>x.id==='auto');
+  set(`${adminBack}<h2>Moyens de paiement</h2><div class="card"><h3>Paiement automatique (CamPay)</h3><p class="small">Quand il est activé, les abonnements et les paniers proposent « Payer maintenant » : l’utilisateur saisit son numéro MTN ou Orange, valide sur son téléphone et le paiement est validé sans vous. N’activez-le qu’après la mise en ligne des fonctions CamPay.</p><p><b>${au&&au.is_active?'Activé':'Désactivé'}</b> <button class="btn sm" id="au-tg">${au&&au.is_active?'Désactiver':'Activer'}</button></p></div><p class="small">Ils s’affichent dans tous les paiements du site (abonnements, candidatures, paniers). Sans moyen actif, MTN Mobile Money et Orange Money restent proposés.</p>
   <form id="pm-f" class="card"><h3>Ajouter un moyen</h3><div class="fields"><label>Identifiant (sans espace)<input name="id" required pattern="[a-z0-9_-]+" placeholder="ex. mtn, orange, express-union"></label><label>Libellé<input name="label" required></label><label>Numéro / compte<input name="number" required></label><label>Ordre<input name="sort" type="number" value="0"></label></div><label>Instructions (facultatif)<input name="instructions"></label><button class="btn">Ajouter / mettre à jour</button></form>
   <div class="tw"><table><tr><th>Id</th><th>Libellé</th><th>Numéro</th><th>Actif</th><th></th></tr>${rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.label)}</td><td>${esc(r.number)}</td><td>${r.is_active?'oui':'non'}</td><td><button class="btn sm alt" data-tg="${esc(r.id)}|${!r.is_active}">${r.is_active?'Désactiver':'Activer'}</button> <button class="btn sm danger" data-rm="${esc(r.id)}">Supprimer</button></td></tr>`).join('')||'<tr><td colspan="5">Aucun moyen enregistré (MTN/Orange par défaut).</td></tr>'}</table></div>`);
+  $('#au-tg').onclick=async()=>{const r=await db.from('payment_methods').upsert({id:'auto',label:'Paiement automatique',number:'campay',is_active:!(au&&au.is_active),sort:999});r.error?toast(r.error.message,1):(await loadPlans(),route())};
   $('#pm-f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));const r=await db.from('payment_methods').upsert({id:v.id.trim().toLowerCase(),label:v.label.trim(),number:v.number.trim(),instructions:v.instructions||null,sort:+v.sort||0,is_active:true});r.error?toast(r.error.message,1):(await loadPlans(),toast('Moyen enregistré'),route())};
   $('#app').querySelectorAll('[data-tg]').forEach(b=>b.onclick=async()=>{const[i,a]=b.dataset.tg.split('|');const r=await db.from('payment_methods').update({is_active:a==='true'}).eq('id',i);r.error?toast(r.error.message,1):(await loadPlans(),route())});
   $('#app').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Supprimer ce moyen ?'))return;const r=await db.from('payment_methods').delete().eq('id',b.dataset.rm);r.error?toast(r.error.message,1):(await loadPlans(),route())});
@@ -3079,7 +3080,7 @@ const CAHIER={v:'4.2',d:'16/12/2026',sections:[
  ['4. Espaces de formation et de répétition',['Chaque formation et chaque classe/niveau a sa page à tuiles : Présentation, Cours PDF, Vidéos, Images, Audios, Membres, Discussion (groupe de l’espace), LIVE, Formulaires, Évaluation, Notes.','Formulaires reliables à une formation ou à une classe ; étapes et tarifs modifiables par l’administrateur.','Gestion des espaces dans le tableau de bord : membres, enseignants, contenus, épreuves, affectations.']],
  ['5. Évaluations',['Évaluation des membres par l’administrateur (/20), primes réservées aux moyennes ≥ 18/20.','Épreuves en ligne : fichier, durée, barème sur 20, question bonus ≤ 2, correction par question, notes publiées, PDF par matricule, rattrapage sous 48 h, 2/20 automatique, évaluation au moins toutes les 2 semaines.','Note finale = moyenne générale des évaluations, inscrite sur l’attestation ou le certificat avec le matricule.','Matricule AAEFXSP + 5 chiffres, unique et personnel, identique dans tous les espaces.']],
  ['6. Rémunération des enseignants',['Taux fixé à l’affectation ; gain mensuel dès le premier téléversement et tant que l’enseignant est affecté ; primes ajoutées au salaire ; paiements et primes validés par l’administrateur seul ; consultation dans Mon compte.']],
- ['7. Discussions et groupes',['Groupes par niveau/classe, par catégorie et généraux ; communautés d’établissement regroupant tous les groupes de l’établissement avec un groupe général.','Tous les espaces de discussion : messages texte, vocaux et fichiers intégrés dans la conversation (et listés dans l’onglet Médias) ; chaque message porte photo, nom, date, heure et flèche de réponse ; séparateur de jour ; réponses dans leur propre bulle avec aperçu du message cité.','Pas de message direct enseignant–élève (hors administrateur) ; suppression d’un média ou message par l’administrateur.','LIVE : lancement et programmation selon l’espace (enseignants dans les cours et formations ; administrateurs du groupe dans les communautés d’établissement ; tout membre dans les autres espaces).']],
+ ['7. Discussions et groupes',['Groupes par niveau/classe, par catégorie et généraux ; communautés d’établissement regroupant tous les groupes de l’établissement avec un groupe général.','Tous les espaces de discussion : messages texte, vocaux et fichiers intégrés dans la conversation (et listés dans l’onglet Médias) ; chaque message porte photo, nom, date, heure et flèche de réponse ; séparateur de jour ; réponses dans leur propre bulle avec aperçu du message cité.','Pas de message direct enseignant–élève (hors administrateur) ; suppression d’un média ou message par l’administrateur.']],
  ['8. Établissements',['Enregistrement avec coordonnées du gestionnaire inscrit ; activités ajoutées/supprimées par le gestionnaire (et par l’administrateur) ; abonnement des utilisateurs à un établissement, participation aux activités et recrutements.']],
  ['9. Produits et services',['Une page par produit et par service (présentation, médias en tuiles, ajout au panier) ; deux paniers (produits, services) ; paiement par les moyens du site ; commandes validées par l’administrateur.']],
  ['10. Documents officiels',['Attestations et certificats : ouverture, téléchargement et révocation par l’administrateur ; un document révoqué n’est plus vérifiable (code QR, page Vérification).']],
@@ -3267,6 +3268,62 @@ R.espace=async arg=>{
 };
 const _LV=R.live;
 R.live=async(...a)=>{await _LV(...a);if($('#app h2'))$('#app h2').insertAdjacentHTML('afterend','<p class="small">Qui peut lancer un LIVE : dans un espace de cours ou de formation, les enseignants ; dans une communauté d’établissement, les administrateurs du groupe ; dans les autres espaces, tout membre de l’espace. Lancez-le depuis la rubrique LIVE de l’espace ou le groupe concerné.</p>')};
+
+
+// ======================= v4.5 : paiement automatique CamPay =======================
+async function autoPay(paymentId,phone,box){
+  const say=(h)=>{if(box&&document.body.contains(box))box.innerHTML=h};
+  say('⏳ Envoi de la demande de paiement…');
+  const r=await db.functions.invoke('campay-pay',{body:{action:'init',payment_id:paymentId,phone}});
+  const err=r.error?(await (r.error.context?.json?.().catch(()=>null)))?.error||r.error.message:r.data?.error;
+  if(err){say(`<span style="color:var(--ko)">${esc(err)}</span>`);return false}
+  say(`📲 <b>Validez le paiement sur votre téléphone</b> (code PIN).${r.data.ussd_code?`<br>Pas de demande reçue ? Composez ${esc(r.data.ussd_code)}.`:''}<br><span class="small">Cette page se met à jour automatiquement. Ne la fermez pas.</span>`);
+  const t0=Date.now();
+  while(Date.now()-t0<4*60*1000){
+    await new Promise(z=>setTimeout(z,4000));
+    if(!box||!document.body.contains(box))return false;
+    const c=await db.functions.invoke('campay-pay',{body:{action:'check',payment_id:paymentId}});
+    const st=c.data?.status;
+    if(st==='SUCCESSFUL'){say('✅ <b>Paiement confirmé.</b> Votre accès est activé.');toast('Paiement confirmé');setTimeout(()=>{location.hash='#/compte';location.reload()},1800);return true}
+    if(st==='FAILED'){say('<span style="color:var(--ko)">❌ Paiement refusé ou annulé. Vous pouvez réessayer.</span>');return false}
+    if(st==='MISMATCH'){say('<span style="color:var(--ko)">Le montant reçu est inférieur au montant attendu : contactez l’administrateur.</span>');return false}
+  }
+  say('⌛ Pas encore de confirmation. Si vous avez payé, patientez quelques minutes : l’administrateur peut aussi valider le paiement.');
+  return false;
+}
+const autoBox=()=>`<div class="card" id="ap-box"><h3>Paiement automatique</h3><label>Numéro Mobile Money (MTN ou Orange)<input id="ap-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="6XXXXXXXX" maxlength="15"></label><button type="button" class="btn" id="ap-go">📲 Payer maintenant</button><div id="ap-st" role="status" style="margin-top:.6rem"></div><p class="small">Ou payez manuellement avec le formulaire ci-dessous.</p></div>`;
+const refAuto=()=>'AUTO-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const _AB2=R.abonnement;
+R.abonnement=async sel=>{
+  await _AB2(sel);
+  const f=$('#pf');if(!f||!window.EFX_AUTOPAY||$('#ap-box'))return;
+  f.insertAdjacentHTML('afterbegin',autoBox());
+  $('#ap-go').onclick=async()=>{
+    const p=ALLPLANS.find(x=>x.id===f.plan.value),b=$('#ap-go');b.disabled=true;
+    const ins=await db.from('payments').insert({user_id:user.id,plan_id:p.id,amount:pr(p),method:'campay',tx_ref:refAuto()}).select('id').single();
+    if(ins.error){b.disabled=false;return toast(ins.error.message,1)}
+    const ok=await autoPay(ins.data.id,$('#ap-phone').value,$('#ap-st'));if(!ok)b.disabled=false;
+  };
+};
+const _PN=R.panier;
+R.panier=async arg=>{
+  await _PN(arg);
+  const f=$('#co');if(!f||!window.EFX_AUTOPAY||$('#ap-box')||!f.meth)return;
+  const type=keyOf(arg)==='service'?'service':'product';
+  f.insertAdjacentHTML('beforebegin',autoBox());
+  $('#ap-go').onclick=async()=>{
+    const b=$('#ap-go');b.disabled=true;
+    const items=await q(db.from('cart_items').select('*').eq('cart_type',type)),total=items.reduce((s,i)=>s+(+i.unit_price||0)*i.qty,0);
+    if(!items.length||total<=0){b.disabled=false;return toast('Panier vide ou sur devis',1)}
+    const name=f.name.value.trim(),phone=f.phone.value.trim();if(!name||!phone){b.disabled=false;return toast('Renseignez votre nom et votre téléphone de contact',1)}
+    const p=await db.from('payments').insert({user_id:user.id,plan_id:'cart-'+type+'-'+Date.now(),amount:total,method:'campay',tx_ref:refAuto()}).select('id').single();
+    if(p.error){b.disabled=false;return toast(p.error.message,1)}
+    const o=await db.from('orders').insert(items.map(i=>({user_id:user.id,service_key:i.item_ref,title:i.title,name,phone,quantity:i.qty,details:'Panier '+(type==='product'?'produits':'services')+' · paiement automatique n° '+p.data.id,payment_id:p.data.id})));
+    if(o.error){b.disabled=false;return toast(o.error.message,1)}
+    await db.from('cart_items').delete().eq('cart_type',type);
+    const ok=await autoPay(p.data.id,$('#ap-phone').value,$('#ap-st'));if(!ok)b.disabled=false;
+  };
+};
 
 // ---------- Démarrage ----------
 const _route=route;
