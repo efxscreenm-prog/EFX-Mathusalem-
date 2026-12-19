@@ -267,7 +267,7 @@ button:disabled,.btn:disabled{animation:none}
   EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
   <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
   <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
-<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.2</div>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.3</div>
 </footer>
 <button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
 <div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
@@ -3067,7 +3067,7 @@ R.compte=async()=>{await _CO2();if(!user||!$('#app'))return;$('#app').insertAdja
 async function reconcileAuto(){
   try{
     if(!window.EFX_AUTOPAY)return;
-    const rows=await q(db.from('payments').select('id').eq('user_id',user.id).eq('status','pending').eq('auto',true).limit(6));
+    const rows=await q(db.from('payments').select('id').eq('user_id',user.id).eq('status','pending').eq('method','campay').limit(6));
     if(!rows.length)return;
     const res=await Promise.all(rows.map(r=>db.functions.invoke('campay-pay',{body:{action:'check',payment_id:r.id}})));
     if(res.some(r=>r.data?.status==='SUCCESSFUL')){toast('Paiement confirmé');setTimeout(()=>location.reload(),1200)}
