@@ -1,7 +1,9 @@
-/* EFX STUDYPLACE — application (version 4.5.3). Un seul fichier JavaScript pour toutes les pages. */
+/* EFX STUDYPLACE — application (version 4.6.0). Un seul fichier JavaScript pour toutes les pages. */
 try{var t=localStorage.getItem('efx_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
 const EFX_PAGE=document.body.dataset.page||'accueil';
 const efxFile=r=>r==='accueil'?'index.html':r+'.html';
+const EFX_TITLES={"accueil": "Accueil", "cours": "Cours", "services": "Produits et services", "abonnement": "Abonnement", "candidature": "Candidature", "modalites": "Modalités d’accès", "apropos": "À propos", "contact": "Contact", "verification": "Vérification de document", "confidentialite": "Conditions et confidentialité", "connexion": "Connexion", "inscription": "Inscription", "application": "Application", "recherche": "Recherche", "culture": "Culture", "projets": "Projets", "projet-nouveau": "Nouveau projet", "projet": "Projet", "admin-login": "Espace administrateur", "nouveau-mot-de-passe": "Nouveau mot de passe", "compte": "Mon compte", "admin": "Tableau de bord", "repetition": "Cours de répétition", "annonce": "Annonce", "messages": "Messagerie", "portfolio": "Portfolio", "bio": "Biographie", "primes": "Primes", "formations": "Formations", "formation": "Formation", "enseignant": "Espace enseignant", "reseau": "Réseau", "discussion": "Discussion", "etablissements": "Établissements", "etablissement": "Établissement", "parametres": "Paramètres", "gestion": "Agenda", "live": "LIVE", "creer-etablissement": "Créer un établissement", "gestion-etablissement": "Gestion de l’établissement", "groupes": "Groupes", "postuler-enseignement": "Postuler à l’enseignement", "inbox-enseignants": "Candidatures enseignants", "epreuves": "Évaluation", "epreuve": "Épreuve", "notes": "Notes", "evaluations": "Évaluation des membres", "espace-rep": "Espace de répétition", "cahier": "Cahier des charges", "espace": "Espace", "produit": "Produit", "service": "Service", "panier": "Panier", "anniversaires": "Anniversaires"};
+function efxLoader(r){const l=document.getElementById('page-loader');if(!l)return;const t=l.querySelector('.pl-t');if(t)t.textContent='Changement vers « '+(EFX_TITLES[r]||r)+' »';l.classList.remove('on');void l.offsetWidth;l.classList.add('on')}
 // ===== Paramètres Supabase (URL du projet et clé publique « publishable ») =====
 const CFG={url:'https://xkipcpnjshjifdbjohkw.supabase.co',key:'sb_publishable_9pEoKYu4UQiNXYX0UAfBkg_D3TZZT5k',mail:'efxscreenm@gmail.com',mtn:'678166542',om:'689054370',chatFunction:'efx-chat'};
 // =====================================================================
@@ -148,7 +150,7 @@ window.addEventListener('resize',()=>{if($('#nav')?.classList.contains('open')){
 function route(){
   if(!location.hash||location.hash==='#')history.replaceState(null,'',location.pathname+location.search+'#/'+EFX_PAGE);
   const[p,a]=(location.hash.slice(2)||'accueil').split('/');
-  if(location.hash.startsWith('#/')&&p!==EFX_PAGE){location.assign(efxFile(R[p]?p:'accueil')+(R[p]?location.hash:'#/accueil'));return}
+  if(location.hash.startsWith('#/')&&p!==EFX_PAGE){efxLoader(R[p]?p:'accueil');location.assign(efxFile(R[p]?p:'accueil')+(R[p]?location.hash:'#/accueil'));return}
   $('#nav').classList.remove('open');nav();
   if(p==='cours'&&isPupil()){set('<div class="card narrow"><h2>Cours</h2><p>La page Cours est réservée aux étudiants. Retrouvez vos contenus dans <a href="#/culture">Culture</a>, <a href="#/services">Produits et services</a> et <a href="#/candidature">Candidature</a> (cours de répétition de votre classe).</p></div>');scrollTo(0,0);return}
   if(db&&!user&&!EFX_PUBLIC.has(p)){set('<div class="card narrow" style="text-align:center"><h2>Contenu réservé</h2><p>Inscrivez-vous ou connectez-vous pour accéder à cette rubrique.</p><div class="row" style="justify-content:center"><a class="btn" href="#/inscription">Créer mon compte</a><a class="btn alt" href="#/connexion">Se connecter</a></div></div>');scrollTo(0,0);return}
@@ -257,9 +259,11 @@ async function setUser(u){
   startNotifs();
 }
 let _pageTrail=[],_pagePos=-1,_pageBackUsed=false,_pageTravel=false;
-function pageNavDraw(){const b=$('#page-back'),f=$('#page-forward');if(!b||!f)return;b.hidden=false;f.hidden=false;b.disabled=_pagePos<=0;f.disabled=!_pageBackUsed||_pagePos<0||_pagePos>=_pageTrail.length-1;b.setAttribute('aria-disabled',String(b.disabled));f.setAttribute('aria-disabled',String(f.disabled));}
-$('#page-back')?.addEventListener('click',()=>{if(_pagePos>0){_pageBackUsed=true;_pagePos--;_pageTravel=true;location.hash=_pageTrail[_pagePos];pageNavDraw()}});
-$('#page-forward')?.addEventListener('click',()=>{if(_pageBackUsed&&_pagePos<_pageTrail.length-1){_pagePos++;_pageTravel=true;location.hash=_pageTrail[_pagePos];pageNavDraw();if(_pagePos===_pageTrail.length-1)_pageBackUsed=false}});
+try{const t=JSON.parse(sessionStorage.getItem('efx_nav')||'null');if(t){_pageTrail=t.t||[];_pagePos=typeof t.p==='number'?t.p:-1;_pageBackUsed=!!t.b;_pageTravel=!!t.v}}catch(e){}
+const saveNav=()=>{try{sessionStorage.setItem('efx_nav',JSON.stringify({t:_pageTrail.slice(-60),p:_pagePos,b:_pageBackUsed,v:_pageTravel}))}catch(e){}};
+function pageNavDraw(){saveNav();const b=$('#page-back'),f=$('#page-forward');if(!b||!f)return;b.hidden=false;f.hidden=false;b.disabled=_pagePos<=0;f.disabled=!_pageBackUsed||_pagePos<0||_pagePos>=_pageTrail.length-1;b.setAttribute('aria-disabled',String(b.disabled));f.setAttribute('aria-disabled',String(f.disabled));}
+$('#page-back')?.addEventListener('click',()=>{if(_pagePos>0){_pageBackUsed=true;_pagePos--;_pageTravel=true;saveNav();location.hash=_pageTrail[_pagePos];pageNavDraw()}});
+$('#page-forward')?.addEventListener('click',()=>{if(_pageBackUsed&&_pagePos<_pageTrail.length-1){_pagePos++;_pageTravel=true;if(_pagePos===_pageTrail.length-1)_pageBackUsed=false;saveNav();location.hash=_pageTrail[_pagePos];pageNavDraw();if(_pagePos===_pageTrail.length-1)_pageBackUsed=false}});
 function rememberPage(){const h=location.hash||'#/accueil';if(_pageTravel){_pageTravel=false}else if(_pageTrail[_pagePos]!==h){_pageTrail=_pageTrail.slice(0,_pagePos+1);_pageTrail.push(h);_pagePos=_pageTrail.length-1;_pageBackUsed=false}pageNavDraw()}
 window.addEventListener('hashchange',()=>{rememberPage();route()});
 rememberPage();
@@ -764,7 +768,7 @@ const toData=async url=>{const b=await(await fetch(url)).blob();return new Promi
 const DECO={
   facture:{bg:[252,250,243],c1:[184,134,11],wm:'FACTURE',kind:'band'},
   fiche:{bg:[250,248,240],c1:[138,101,8],wm:'FICHE D’INSCRIPTION',kind:'frame'},
-  attestation:{bg:[246,251,246],c1:[27,122,58],wm:'ATTESTATION',kind:'double'},
+  attestation:{bg:[255,252,240],c1:[184,134,11],wm:'ATTESTATION',kind:'double'},
   certificat:{bg:[255,252,240],c1:[184,134,11],wm:'CERTIFICAT',kind:'seal'}};
 function pdfDeco(doc,type){
   const D=DECO[type];if(!D)return;
@@ -888,11 +892,11 @@ function csv(rows){const k=[...new Set(rows.flatMap(r=>Object.keys(r)))];const c
 R.admin=async(tab='contenus')=>{
   if(need())return;
   if(!admin)return set('<div class="card narrow"><h2>Accès réservé</h2><p>Cette page est réservée à l’administrateur.</p></div>');
-  const T=[['contenus','Contenus'],['messages','Messages'],['etablissements','Établissements'],['reglages','Réglages'],['tarifs','Tarifs répétition'],['commandes','Commandes'],['contacts','Contacts'],['formations','Formations'],['enseignants','Enseignants'],['primes','Primes'],['attestations','Attestations'],['cours','Ajouter un cours'],['catalogue','Catalogue'],['accueil','Accueil'],['services','Services'],['import','Importer les cours'],['paiements','Paiements'],['abonnes','Abonnés'],['admins','Administrateurs'],['utilisateurs','Utilisateurs'],['niveaux','Passages de niveau'],['formulaires','Formulaires'],['projets','Projets'],['chatbot','Chatbot'],['candidatures','Candidatures'],['tarifs-ab','Tarifs d’abonnement'],['paie','Paie et primes'],['evaluer','Évaluations'],['espaces','Espaces de répétition'],['documents','Attestations et certificats délivrés'],['suppressions','Suppressions de compte'],['cahier','Cahier des charges'],['etapes-tarifs','Étapes et tarifs'],['moyens-paiement','Moyens de paiement']];
-  const GROUPS=[['Contenus et accueil',['contenus','accueil','services','cours','catalogue','import','etablissements']],['Utilisateurs',['utilisateurs','admins','enseignants','niveaux','evaluer','paie']],['Paiements et demandes',['paiements','abonnes','candidatures','commandes','formulaires','attestations','primes','tarifs','tarifs-ab','etapes-tarifs','moyens-paiement','documents','suppressions','cahier']],['Formations et projets',['formations','espaces','projets']],['Communication',['messages','chatbot','contacts']],['Réglages',['reglages']]];
+  const T=[['contenus','Contenus'],['messages','Messages'],['etablissements','Établissements'],['reglages','Réglages'],['tarifs','Tarifs répétition'],['commandes','Commandes'],['contacts','Contacts'],['formations','Formations'],['enseignants','Enseignants'],['primes','Primes'],['attestations','Attestations'],['cours','Ajouter un cours'],['catalogue','Catalogue'],['accueil','Accueil'],['services','Services'],['import','Importer les cours'],['paiements','Paiements'],['abonnes','Abonnés'],['admins','Administrateurs'],['utilisateurs','Utilisateurs'],['niveaux','Passages de niveau'],['formulaires','Formulaires'],['projets','Projets'],['chatbot','Chatbot'],['candidatures','Candidatures'],['tarifs-ab','Tarifs d’abonnement'],['paie','Paie et primes'],['evaluer','Évaluations'],['espaces','Espaces de répétition'],['documents','Attestations et certificats délivrés'],['suppressions','Suppressions de compte'],['cahier','Cahier des charges'],['etapes-tarifs','Étapes et tarifs'],['moyens-paiement','Moyens de paiement'],['assistant','Assistant EFX']];
+  const GROUPS=[['Contenus et accueil',['contenus','accueil','services','cours','catalogue','import','etablissements']],['Utilisateurs',['utilisateurs','admins','enseignants','niveaux','evaluer','paie']],['Paiements et demandes',['paiements','abonnes','candidatures','commandes','formulaires','attestations','primes','tarifs','tarifs-ab','etapes-tarifs','moyens-paiement','documents','suppressions','cahier','assistant']],['Formations et projets',['formations','espaces','projets']],['Communication',['messages','chatbot','contacts']],['Réglages',['reglages']]];
   const used=new Set(GROUPS.flatMap(g=>g[1])),other=T.map(x=>x[0]).filter(k=>!used.has(k)),lab=k=>(T.find(x=>x[0]===k)||[k,k])[1];
   if(other.length)GROUPS.push(['Autres',other]);
-  const adminIcons={contenus:'📚',messages:'✉️',etablissements:'🏫',reglages:'⚙️',tarifs:'💰',commandes:'🛒',contacts:'📨',formations:'🎓',enseignants:'👨‍🏫',primes:'🎁',attestations:'📜',cours:'➕',catalogue:'🗂️',accueil:'🏠',services:'🛠️',import:'📥',paiements:'💳',abonnes:'👥',admins:'🛡️',utilisateurs:'👤',niveaux:'📈',formulaires:'📝',projets:'🧩',chatbot:'🤖',candidatures:'📋','tarifs-ab':'💳',paie:'💶',evaluer:'⭐',espaces:'🗂️',documents:'🎓',suppressions:'🗑️',cahier:'📑','etapes-tarifs':'🪜','moyens-paiement':'💰'};
+  const adminIcons={contenus:'📚',messages:'✉️',etablissements:'🏫',reglages:'⚙️',tarifs:'💰',commandes:'🛒',contacts:'📨',formations:'🎓',enseignants:'👨‍🏫',primes:'🎁',attestations:'📜',cours:'➕',catalogue:'🗂️',accueil:'🏠',services:'🛠️',import:'📥',paiements:'💳',abonnes:'👥',admins:'🛡️',utilisateurs:'👤',niveaux:'📈',formulaires:'📝',projets:'🧩',chatbot:'🤖',candidatures:'📋','tarifs-ab':'💳',paie:'💶',evaluer:'⭐',espaces:'🗂️',documents:'🎓',suppressions:'🗑️',cahier:'📑','etapes-tarifs':'🪜','moyens-paiement':'💰',assistant:'🤖'};
   const head=`<h2>Tableau de bord</h2><div class="adm-bar"><button class="btn" id="am-t" type="button" aria-expanded="false" onclick="const m=document.getElementById('am-m');m.hidden=!m.hidden;this.setAttribute('aria-expanded',String(!m.hidden))">☰ ${adminIcons[tab]||'📌'} ${esc(lab(tab))}</button></div><div id="am-m" class="adm-menu" hidden>${GROUPS.map(([g,ks])=>`<div class="adm-g"><b>${g}</b>${ks.filter(k=>T.some(x=>x[0]===k)).map(k=>`<a class="${k===tab?'on':''}" href="#/admin/${k}">${adminIcons[k]||'•'} ${lab(k)}</a>`).join('')}</div>`).join('')}</div>`;
   const dbtn=t=>x=>`<button class="btn sm danger" onclick="del('${t}',${x.id})">Supprimer</button>`;
   if(tab==='contenus'){
@@ -1416,7 +1420,7 @@ const pr=p=>Math.round(p.price*(100-bestRate())/100);
 const docsCard=()=>(_myCerts.length||_myAtts.length)?`<div class="card"><h3>Mes certificats et attestations</h3>${_myCerts.map(c=>`<p>Certificat : ${esc(c.data.formation)} <button class="btn sm" onclick="certMy(${c.id})">Télécharger le certificat</button></p>`).join('')}${_myAtts.map(a=>`<p>Attestation de fin de cours <button class="btn sm" onclick="attMy(${a.id})">Télécharger l’attestation</button></p>`).join('')}</div>`:'';
 const CURSA={
   certificat:{acc:[138,101,8],dark:[70,48,4],pat:[[240,222,160],[226,196,108]],tint:[250,243,220],tint2:[243,232,196],title:'CERTIFICAT',sub:'de formation'},
-  attestation:{acc:[27,122,58],dark:[16,74,40],pat:[[200,230,210],[160,208,178]],tint:[234,246,238],tint2:[214,236,222],title:'ATTESTATION',sub:'de fin de cours'}};
+  attestation:{acc:[184,134,11],dark:[60,40,0],pat:[[246,233,189],[229,200,120]],tint:[253,248,232],tint2:[246,233,189],title:'ATTESTATION',sub:'de fin de cours'}};
 function loadQR(){return window.qrcode?Promise.resolve():new Promise(r=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=r;sc.onerror=r;document.head.appendChild(sc)})}
 function drawQR(doc,text,x,y,size){
   if(!window.qrcode)return false;
@@ -1427,9 +1431,9 @@ const verifyBase=()=>location.origin+location.pathname+'#/verification';
 const dlong=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 async function pdfCursa(doc,kind,o){
   const C=CURSA[kind],[ar,ag,ab]=C.acc,W=PG.W,H=PG.H,X=62;
-  // Double encadrement aux couleurs de la marque EFX : or et vert.
+  // Double encadrement aux couleurs du logo EFX : or et brun foncé.
   doc.setDrawColor(184,134,11);doc.setLineWidth(1.15);doc.roundedRect(5,5,W-10,H-10,4,4,'S');
-  doc.setDrawColor(27,122,58);doc.setLineWidth(.35);doc.roundedRect(8,8,W-16,H-16,3,3,'S');
+  doc.setDrawColor(60,40,0);doc.setLineWidth(.35);doc.roundedRect(8,8,W-16,H-16,3,3,'S');
   // motif de carrés arrondis à gauche
   for(let y=4;y<H-8;y+=6.2){const f=1-Math.pow(y/172,2.2);if(f<=0)continue;const xm=6+60*f;
     for(let x=2;x<xm;x+=6.2){const h=Math.sin(x*12.9898+y*78.233)*43758.5453,r=h-Math.floor(h);doc.setFillColor(...(r>.55?C.pat[1]:C.pat[0]));doc.roundedRect(x,y,5.2,5.2,1.2,1.2,'F')}}
@@ -2149,6 +2153,7 @@ async function spaceTitle(key){
   if(k==='f'){const f=(await q(db.from('forms').select('title').eq('id',+v)))[0];return f?f.title:'Formation '+v}
   return 'Cours de répétition · '+(/^N\d$/.test(v)?'Niveau '+v.slice(1):v);
 }
+const imgPath=b=>{const m=/^\[\[img:([^\]|]+)/.exec(b||'');return m?m[1]:null};
 async function openStored(path,title){
   const r=await db.storage.from('docs').createSignedUrl(path,3600);
   if(r.error||!r.data?.signedUrl)return toast('Fichier inaccessible',1);
@@ -2241,7 +2246,7 @@ R.epreuves=async arg=>{
   };
   const recent=exams.some(e=>now-new Date(e.created_at)<14*864e5);
   set(`<h2>Évaluation · ${esc(title)}</h2>${bar(key,'e')}${role==='teacher'&&!admin&&!recent?'<div class="card" style="border-color:var(--ko)"><b>Rappel :</b> chaque enseignant doit évaluer les élèves/étudiants de son espace au moins une fois toutes les 2 semaines.</div>':''}
-  ${role==='teacher'?`<details class="card"><summary><b>➕ Nouvelle épreuve</b></summary><form id="ex-new"><label>Intitulé<input name="title" required></label><label>Épreuve (PDF ou image)<input name="file" type="file" accept="application/pdf,image/*" required></label><div class="fields"><label>Durée (minutes)<input name="dur" type="number" min="5" max="600" required value="60"></label><label>Début<input name="opens" type="datetime-local" required></label></div><label>Questions : une par ligne, « numéro ; barème » (le total doit faire 20)<textarea name="qs" rows="5" required placeholder="1 ; 5&#10;2 ; 5&#10;3 ; 10"></textarea></label><label>Question bonus (facultatif, 2 points maximum)<input name="bonus" type="number" min="0" max="2" step="0.25" value="0"></label><button class="btn">Créer l’épreuve</button></form></details>`:''}
+  ${role==='teacher'?`<details class="card"><summary><b>➕ Nouvelle épreuve</b></summary><form id="ex-new"><label>Intitulé<input name="title" required></label><label>Épreuve (PDF ou image)<input name="file" type="file" accept="application/pdf,image/*" required></label><div class="fields"><label>Durée (minutes)<input name="dur" type="number" min="5" max="600" required value="60"></label><label>Début<input name="opens" type="datetime-local" required></label></div><label>Questions : une par ligne, « numéro ; barème » (le total doit faire 20)<textarea name="qs" rows="5" required placeholder="1 ; 5&#10;2 ; 5&#10;3 ; 10"></textarea></label><label>Questions dont la réponse est une image (schéma) : numéros séparés par une virgule. Laissez vide si toutes les réponses sont écrites.<input name="imgs" placeholder="ex. 2, 4"></label><label>Question bonus : barème (0 à 2 points)<input name="bonus" type="number" min="0" max="2" step="0.25" value="0"></label><label>Énoncé de la question bonus (obligatoire si le barème est supérieur à 0)<textarea name="bonus_txt" rows="3"></textarea></label><label class="row" style="align-items:center;gap:.5rem"><input type="checkbox" name="bonus_img" style="width:auto"> La réponse à la question bonus est une image</label><button class="btn">Créer l’épreuve</button></form></details>`:''}
   <div class="grid">${exams.map(row).join('')||'<p>Aucune épreuve pour le moment.</p>'}</div>`);
   if(role==='teacher'){
     const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#ex-new [name=opens]').value=d.toISOString().slice(0,16);
@@ -2252,12 +2257,15 @@ R.epreuves=async arg=>{
       if(new Set(qs.map(x=>x.num)).size!==qs.length)return toast('Numéros de questions en double',1);
       if(Math.abs(qs.reduce((s,x)=>s+x.quota,0)-20)>.001)return toast('La somme des barèmes doit faire 20',1);
       const bonus=Math.min(2,Math.max(0,+v.bonus||0)),file=f.file.files[0];if(!file)return toast('Joignez l’épreuve',1);
+      const imgs=new Set(String(v.imgs||'').split(/[;,\s]+/).map(x=>x.trim()).filter(Boolean));
+      if([...imgs].some(n=>!qs.some(x=>x.num===n)))return toast('Un numéro de question « image » ne figure pas dans la liste des questions',1);
+      if(bonus>0&&!String(v.bonus_txt||'').trim())return toast('Saisissez l’énoncé de la question bonus',1);
       try{
         const path=await upDocs(file),op=new Date(v.opens),cl=new Date(op.getTime()+(+v.dur)*6e4);
         const r=await db.from('exams').insert({space_key:key,title:v.title.trim(),file_path:path,duration_min:+v.dur,opens_at:op.toISOString(),closes_at:cl.toISOString(),bonus_quota:bonus,teacher_id:user.id}).select('id').single();
         if(r.error)throw r.error;
-        const rows=qs.map(x=>({exam_id:r.data.id,num:x.num,quota:x.quota,is_bonus:false}));
-        if(bonus>0)rows.push({exam_id:r.data.id,num:'Bonus',quota:bonus,is_bonus:true});
+        const rows=qs.map(x=>({exam_id:r.data.id,num:x.num,quota:x.quota,is_bonus:false,is_image:imgs.has(x.num)}));
+        if(bonus>0)rows.push({exam_id:r.data.id,num:'Bonus',quota:bonus,is_bonus:true,is_image:!!v.bonus_img,statement:String(v.bonus_txt).trim()});
         const r2=await db.from('exam_questions').insert(rows);if(r2.error)throw r2.error;
         toast('Épreuve créée');route();
       }catch(x){toast(x.message||'Erreur',1)}
@@ -2279,31 +2287,53 @@ R.epreuve=async id=>{
   if(role==='student'){
     const[mine,mk,res]=await Promise.all([q(db.from('exam_answers').select('*').eq('exam_id',id).eq('student_id',user.id)),q(db.from('makeup_requests').select('*').eq('exam_id',id).eq('student_id',user.id)),q(db.from('exam_results').select('*').eq('exam_id',id).eq('student_id',user.id))]);
     const m=mk[0],inMain=now>=opens&&now<=closes,inMk=m&&now>=new Date(m.opens_at)&&now<=new Date(m.closes_at),end=inMain?closes:inMk?new Date(m.closes_at).getTime():0;
+    const sb=(await q(db.from('exam_submissions').select('exam_id').eq('exam_id',id).eq('student_id',user.id)))[0];
     if(res[0])h+=`<div class="card"><h3>Ma note : ${num(res[0].total)} / 20</h3>${res[0].is_makeup?'<p class="small">Rattrapage : la question bonus n’est pas comptée.</p>':''}${res[0].is_auto?'<p class="small">Note attribuée automatiquement (absence sans rattrapage). Seul l’administrateur peut la modifier.</p>':''}</div>`;
     if(end){
-      const am=new Map(mine.map(a=>[a.question_id,a.body]));
-      h+=`<div class="card"><p>Temps restant : <b id="tmr"></b></p><form id="ex-ans">${qs.map(x=>`<label>${x.is_bonus?'Question bonus (facultative, '+num(x.quota)+' pt max)':'Question '+esc(x.num)+' ('+num(x.quota)+' pts)'}<textarea name="q${x.id}" rows="4">${esc(am.get(x.id)||'')}</textarea></label>`).join('')}<button class="btn">Enregistrer mes réponses</button></form><p class="small">Vous pouvez enregistrer plusieurs fois avant la fin du temps imparti.</p></div>`;
-      tick=end;
+      const am=new Map(mine.map(a=>[a.question_id,a.body])),imgUrl={};
+      for(const a of mine){const ip=imgPath(a.body);if(ip)imgUrl[a.question_id]=await voiceUrl(ip)}
+      const qHtml=x=>{
+        const lab=x.is_bonus?'Question bonus (facultative, '+num(x.quota)+' pt max)':'Question '+esc(x.num)+' ('+num(x.quota)+' pts)',en=x.is_bonus&&x.statement?`<div class="card" style="margin:.3rem 0"><b>Énoncé :</b><p style="white-space:pre-line">${esc(x.statement)}</p></div>`:'';
+        if(x.is_image)return `<label>${lab} : réponse en image (schéma)${en}<input type="file" name="q${x.id}" accept="image/*"></label>${imgUrl[x.id]?`<img class="cm-img" src="${esc(imgUrl[x.id])}" alt="Réponse enregistrée" data-open="${esc(imgUrl[x.id])}" data-n="Ma réponse"><p class="small">Image enregistrée. Choisissez un autre fichier pour la remplacer.</p>`:''}`;
+        return `<label>${lab}${en}<textarea name="q${x.id}" rows="4">${esc(am.get(x.id)||'')}</textarea></label>`;
+      };
+      if(sb)h+=`<div class="card"><h3>✅ Réponses envoyées</h3><p>Vos réponses ont été transmises à l’enseignant. Vous ne pouvez plus les modifier. Votre note apparaîtra dans « Notes » après la correction.</p></div>`;
+      else{
+        h+=`<div class="card"><p>Temps restant : <b id="tmr"></b></p><form id="ex-ans">${qs.map(qHtml).join('')}<div class="row"><button class="btn alt" type="submit">Enregistrer mes réponses</button><button class="btn" type="button" id="ex-send">📤 Envoyer mes réponses</button></div></form><p class="small">Enregistrez autant de fois que nécessaire. « Envoyer mes réponses » est définitif : l’enseignant peut alors les corriger et vous ne pouvez plus les modifier.</p></div>`;
+        tick=end;
+      }
     }else if(!res[0]&&now<opens)h+=`<p>L’épreuve ouvre le ${fdt(e.opens_at)}.</p>`;
     else if(!res[0]&&now>closes)h+=`<p>La période de réponse est terminée. ${mine.length?'Votre copie attend la correction.':''}</p>`;
   }else{
-    if(now<=closes)h+=`<div class="card"><p>Épreuve en cours jusqu’à ${fdt(e.closes_at)}. La correction s’ouvre ensuite.</p></div>`;
-    else{
-      const[ros,an,sc,rs]=await Promise.all([db.rpc('efx_space_roster',{p_space:e.space_key}),q(db.from('exam_answers').select('*').eq('exam_id',id)),q(db.from('exam_scores').select('*').eq('exam_id',id)),q(db.from('exam_results').select('*').eq('exam_id',id))]);
-      const rm=new Map((ros.data||[]).map(r=>[r.user_id,r])),by=new Map();
-      an.forEach(a=>{if(!by.has(a.student_id))by.set(a.student_id,[]);by.get(a.student_id).push(a)});
-      const pts=(s,qid)=>sc.find(x=>x.student_id===s&&x.question_id===qid)?.points;
-      h+=`<h3>Correction (${by.size} copie${by.size>1?'s':''})</h3>${[...by.entries()].map(([s,list])=>{const r=rm.get(s),res=rs.find(x=>x.student_id===s),mkOnly=list.every(a=>a.makeup);return `<div class="card"><b>${esc(r?.matricule||'—')}</b>${admin&&r?.full_name?' · '+esc(r.full_name):''} ${mkOnly?'<span class="tag">rattrapage</span>':''} ${res?`<span class="ok">publiée : ${num(res.total)}/20</span>`:''}${qs.filter(x=>!(x.is_bonus&&mkOnly)).map(x=>{const a=list.find(y=>y.question_id===x.id),p=pts(s,x.id);return `<div class="card" style="margin:.5rem 0"><div class="small">Question ${esc(x.num)} · barème ${num(x.quota)}</div><p style="white-space:pre-line">${esc(a?.body||'(sans réponse)')}</p><label>Points<input type="number" min="0" max="${x.quota}" step="0.25" data-st="${s}" data-q="${x.id}" value="${p??''}" placeholder="0 – ${num(x.quota)}"></label></div>`}).join('')}</div>`}).join('')||'<p>Aucune copie remise.</p>'}
-      <button class="btn" id="ex-pub">Terminer la correction et publier les notes</button><p class="small">La note /20 est calculée automatiquement (bonus ajouté si validé, plafonné à 20, hors rattrapage). Toutes les questions de chaque copie doivent être notées.</p>
-      ${e.status==='published'?`<form id="ex-corrup" class="card"><label>Envoyer l’épreuve corrigée aux élèves/étudiants<input type="file" name="file" accept="application/pdf,image/*" required></label><button class="btn sm">Envoyer</button></form>`:''}<p><a class="btn alt" href="${link('notes',e.space_key)}">Voir les notes de l’espace</a></p>`;
-    }
+    const[ros,an,sc,rs,sbs]=await Promise.all([db.rpc('efx_space_roster',{p_space:e.space_key}),q(db.from('exam_answers').select('*').eq('exam_id',id)),q(db.from('exam_scores').select('*').eq('exam_id',id)),q(db.from('exam_results').select('*').eq('exam_id',id)),q(db.from('exam_submissions').select('*').eq('exam_id',id))]);
+    const rm=new Map((ros.data||[]).map(r=>[r.user_id,r])),by=new Map(),sent=new Set(sbs.map(x=>x.student_id)),imgs=new Map();
+    an.forEach(a=>{if(!by.has(a.student_id))by.set(a.student_id,[]);by.get(a.student_id).push(a)});
+    for(const a of an){const ip=imgPath(a.body);if(ip&&!imgs.has(ip))imgs.set(ip,await voiceUrl(ip))}
+    const ansHtml=b=>{const ip=imgPath(b);if(ip){const u=imgs.get(ip);return u?`<img class="cm-img" src="${esc(u)}" alt="Réponse en image" data-open="${esc(u)}" data-n="Réponse">`:'<em>Image indisponible</em>'}return `<p style="white-space:pre-line">${esc(b||'(sans réponse)')}</p>`};
+    const can=st_=>now>closes||sent.has(st_),pts=(st_,qid)=>sc.find(x=>x.student_id===st_&&x.question_id===qid)?.points;
+    if(now<=closes)h+=`<div class="card"><p>Épreuve en cours jusqu’à ${fdt(e.closes_at)}. Les copies déjà envoyées par les élèves peuvent être corrigées dès maintenant ; les autres le seront à la fin du temps.</p></div>`;
+    h+=`<h3>Correction (${by.size} copie${by.size>1?'s':''})</h3>${[...by.entries()].map(([st_,list])=>{const r=rm.get(st_),res=rs.find(x=>x.student_id===st_),mkOnly=list.every(a=>a.makeup),ok=can(st_);return `<div class="card"><b>${esc(r?.matricule||'—')}</b>${admin&&r?.full_name?' · '+esc(r.full_name):''} ${mkOnly?'<span class="tag">rattrapage</span>':''} ${sent.has(st_)?'<span class="tag">envoyée</span>':'<span class="tag">en cours de rédaction</span>'} ${res?`<span class="ok">publiée : ${num(res.total)}/20</span>`:''}${ok?qs.filter(x=>!(x.is_bonus&&mkOnly)).map(x=>{const a=list.find(y=>y.question_id===x.id),p=pts(st_,x.id);return `<div class="card" style="margin:.5rem 0"><div class="small">Question ${esc(x.num)}${x.is_image?' (image)':''} · barème ${num(x.quota)}</div>${x.is_bonus&&x.statement?`<p class="small" style="white-space:pre-line"><b>Énoncé :</b> ${esc(x.statement)}</p>`:''}${ansHtml(a?.body)}<label>Points<input type="number" min="0" max="${x.quota}" step="0.25" data-st="${st_}" data-q="${x.id}" value="${p??''}" placeholder="0 – ${num(x.quota)}"></label></div>`}).join(''):'<p class="small">Copie en cours de rédaction : correction possible dès que l’élève l’envoie ou à la fin du temps.</p>'}</div>`}).join('')||'<p>Aucune copie remise.</p>'}
+    <button class="btn" id="ex-pub">Terminer la correction et publier les notes</button><p class="small">La note /20 est calculée automatiquement (bonus ajouté si validé, plafonné à 20, hors rattrapage) et insérée dans « Notes ». Seules les copies envoyées ou arrivées à échéance, entièrement notées, sont publiées.</p>
+    ${e.status==='published'?`<form id="ex-corrup" class="card"><label>Envoyer l’épreuve corrigée aux élèves/étudiants<input type="file" name="file" accept="application/pdf,image/*" required></label><button class="btn sm">Envoyer</button></form>`:''}<p><a class="btn alt" href="${link('notes',e.space_key)}">Voir les notes de l’espace</a></p>`;
   }
   set(h);
+  $('#app').onclick=ev=>{const im=ev.target.closest('[data-open]');if(im)openMedia(im.dataset.open,'image',im.dataset.n)};
   $('#ex-open')?.addEventListener('click',()=>openStored(e.file_path,e.title));
   $('#ex-corr')?.addEventListener('click',()=>openStored(e.corrected_path,e.title+' (corrigé)'));
   if(tick){
     const t=$('#tmr'),run=()=>{const l=tick-Date.now();if(!$('#tmr'))return;if(l<=0){toast('Temps écoulé');return route()}const s=Math.floor(l/1000);t.textContent=`${Math.floor(s/3600)?Math.floor(s/3600)+' h ':''}${String(Math.floor(s%3600/60)).padStart(2,'0')} min ${String(s%60).padStart(2,'0')} s`;setTimeout(run,1000)};run();
-    $('#ex-ans').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;let n=0;for(const x of qs){const v=f.elements['q'+x.id].value.trim();if(!v)continue;const r=await db.rpc('efx_submit_answer',{p_exam:id,p_question:x.id,p_body:v});if(r.error)return toast(r.error.message,1);n++}toast(n?'Réponses enregistrées':'Aucune réponse à enregistrer')};
+    const saveAll=async()=>{
+      const f=$('#ex-ans');let n=0;
+      for(const x of qs){
+        const el=f.elements['q'+x.id];if(!el)continue;let body;
+        if(x.is_image){const file=el.files&&el.files[0];if(!file)continue;if(!file.type.startsWith('image/'))throw new Error('La question '+x.num+' attend une image');if(file.size>12*1024*1024)throw new Error('Image trop lourde (12 Mo maximum)');const up=await fileUp(file,'exams/'+id);body=`[[img:${up.path}]]`}
+        else{body=el.value.trim();if(!body)continue}
+        const r=await db.rpc('efx_submit_answer',{p_exam:id,p_question:x.id,p_body:body});if(r.error)throw r.error;n++;
+      }
+      return n;
+    };
+    $('#ex-ans').onsubmit=async ev=>{ev.preventDefault();try{const n=await saveAll();toast(n?'Réponses enregistrées':'Aucune réponse à enregistrer');if(n)route()}catch(x){toast(x.message||'Erreur',1)}};
+    $('#ex-send').onclick=async()=>{if(!confirm('Envoyer définitivement vos réponses ? Vous ne pourrez plus les modifier.'))return;try{await saveAll();const r=await db.rpc('efx_finalize_answers',{p_exam:id});if(r.error)throw r.error;toast('Réponses envoyées à l’enseignant');route()}catch(x){toast(x.message||'Erreur',1)}};
   }
   $('#app').querySelectorAll('[data-st]').forEach(i=>i.onchange=async()=>{if(i.value==='')return;const r=await db.rpc('efx_grade',{p_exam:id,p_question:+i.dataset.q,p_student:i.dataset.st,p_points:+i.value});r.error?toast(r.error.message,1):toast('Points enregistrés')});
   $('#ex-pub')?.addEventListener('click',async()=>{const r=await db.rpc('efx_publish_exam',{p_exam:id});r.error?toast(r.error.message,1):(toast(r.data+' note(s) publiée(s)'),route())});
@@ -2352,9 +2382,10 @@ R.notes=async arg=>{
 R.evaluations=async arg=>{
   if(need())return;if(!admin)return set('<div class="card narrow"><h2>Accès réservé</h2><p>Cette page est réservée à l’administrateur.</p></div>');
   const key=keyOf(arg),title=await spaceTitle(key);
-  const[ros,evs]=await Promise.all([db.rpc('efx_space_roster',{p_space:key}),q(db.from('member_evaluations').select('*').eq('space_key',key).order('id',{ascending:false}))]);
-  const roster=ros.data||[];
-  set(`<h2>Évaluation des membres · ${esc(title)}</h2>${bar(key,'v')}<p class="small">Évaluations privées /20. Une prime n’est possible que si la moyenne est supérieure ou égale à 18/20 (enseignant : montant en FCFA ajouté au salaire ; élève/étudiant : % de réduction).</p><div class="tw"><table><tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Moyenne</th><th>Évaluer</th><th>Prime</th></tr>${roster.map(r=>{const l=evs.filter(x=>x.member_id===r.user_id),av=l.length?l.reduce((s,x)=>s+(+x.score),0)/l.length:null,okp=av!==null&&av>=18;return `<tr><td>${esc(r.matricule||'—')}</td><td>${esc(r.full_name||'')}</td><td>${esc(r.email||'')}</td><td>${r.role==='enseignant'?'enseignant':'élève/étudiant'}</td><td>${av===null?'—':`<b class="${okp?'ok':''}">${num(av)}</b> (${l.length})`}</td><td><form class="row" data-ev="${r.user_id}" style="margin:0;flex-wrap:nowrap"><input name="s" type="number" min="0" max="20" step="0.25" required placeholder="/20" style="min-width:5rem"><input name="c" placeholder="Commentaire"><button class="btn sm">OK</button></form></td><td>${okp?`<form class="row" data-pz="${r.user_id}" style="margin:0;flex-wrap:nowrap"><input name="v" type="number" min="1" step="1" required placeholder="${r.role==='enseignant'?'FCFA':'%'}" style="min-width:5rem"><input name="r" placeholder="Motif"><button class="btn sm">Attribuer</button></form>`:'<span class="small">moyenne &lt; 18</span>'}</td></tr>`}).join('')||'<tr><td colspan="7">Aucun membre.</td></tr>'}</table></div>`);
+  const[ros,evs,gr]=await Promise.all([db.rpc('efx_space_roster',{p_space:key}),q(db.from('member_evaluations').select('*').eq('space_key',key).order('id',{ascending:false})),db.rpc('efx_space_grades',{p_space:key})]);
+  const roster=ros.data||[],gmap=new Map();(gr.data||[]).forEach(g=>{if(!gmap.has(g.student_id))gmap.set(g.student_id,[]);gmap.get(g.student_id).push(g)});
+  const recap=id=>{const l=gmap.get(id)||[];return l.length?l.map(g=>esc(g.exam_title)+' : <b>'+num(g.total)+'</b>/20'+(g.is_makeup?' (rattr.)':'')+(g.is_auto?' (abs.)':'')).join('<br>')+'<br><b class="ok">Moyenne : '+num(l.reduce((s,g)=>s+(+g.total),0)/l.length)+' / 20</b>':'<span class="small">aucune épreuve</span>'};
+  set(`<h2>Évaluation des membres · ${esc(title)}</h2>${bar(key,'v')}<p class="small">Évaluations privées /20. Une prime n’est possible que si la moyenne est supérieure ou égale à 18/20 (enseignant : montant en FCFA ajouté au salaire ; élève/étudiant : % de réduction).</p><div class="tw"><table><tr><th>Matricule</th><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Moyenne</th><th>Notes aux épreuves</th><th>Évaluer</th><th>Prime</th></tr>${roster.map(r=>{const l=evs.filter(x=>x.member_id===r.user_id),av=l.length?l.reduce((s,x)=>s+(+x.score),0)/l.length:null,okp=av!==null&&av>=18;return `<tr><td>${esc(r.matricule||'—')}</td><td>${esc(r.full_name||'')}</td><td>${esc(r.email||'')}</td><td>${r.role==='enseignant'?'enseignant':'élève/étudiant'}</td><td>${av===null?'—':`<b class="${okp?'ok':''}">${num(av)}</b> (${l.length})`}</td><td>${r.role==='enseignant'?'<span class="small">—</span>':recap(r.user_id)}</td><td><form class="row" data-ev="${r.user_id}" style="margin:0;flex-wrap:nowrap"><input name="s" type="number" min="0" max="20" step="0.25" required placeholder="/20" style="min-width:5rem"><input name="c" placeholder="Commentaire"><button class="btn sm">OK</button></form></td><td>${okp?`<form class="row" data-pz="${r.user_id}" style="margin:0;flex-wrap:nowrap"><input name="v" type="number" min="1" step="1" required placeholder="${r.role==='enseignant'?'FCFA':'%'}" style="min-width:5rem"><input name="r" placeholder="Motif"><button class="btn sm">Attribuer</button></form>`:'<span class="small">moyenne &lt; 18</span>'}</td></tr>`}).join('')||'<tr><td colspan="8">Aucun membre.</td></tr>'}</table></div>`);
   $('#app').querySelectorAll('[data-ev]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();const r=await db.from('member_evaluations').insert({space_key:key,member_id:f.dataset.ev,score:+f.s.value,comment:f.c.value.trim()||null});r.error?toast(r.error.message,1):(toast('Évaluation enregistrée'),route())});
   $('#app').querySelectorAll('[data-pz]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();const r=await db.rpc('efx_award_prize',{p_member:f.dataset.pz,p_space:key,p_value:+f.v.value,p_reason:f.r.value.trim()||'Prime de performance'});r.error?toast(r.error.message,1):(toast(r.data),route())});
 };
@@ -3059,6 +3090,103 @@ R.panier=async arg=>{
     const ok=await autoPay(p.data.id,$('#ap-phone').value,$('#ap-st'));if(!ok)b.disabled=false;
   };
 };
+
+// ======================= v4.6 : anniversaires, assistant, Noël, chargeur =======================
+// ---------- Anniversaires ----------
+const WISHES=[n=>`Joyeux anniversaire ${n} ! Que cette nouvelle année de vie t’apporte santé, réussite et beaucoup de joie. 🎂`,n=>`Bon anniversaire ${n} ! Toute la communauté EFX STUDYPLACE te souhaite le meilleur pour cette année. 🎉`,n=>`${n}, très joyeux anniversaire ! Que tous tes projets se réalisent et que tes études soient couronnées de succès. 🌟`,n=>`Meilleurs vœux pour ton anniversaire, ${n} ! Courage, persévérance et bonheur au programme. 🎁`,n=>`Hip hip hip hourra ! Joyeux anniversaire ${n} ! 🥳`];
+const firstName=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const isBirthdayToday=d=>{if(!d)return false;const x=new Date(d),t=new Date();return !isNaN(x)&&x.getUTCMonth()===t.getMonth()&&x.getUTCDate()===t.getDate()};
+async function birthdaySync(){
+  try{
+    const r=await db.rpc('efx_birthday_sync');
+    if(r.data>0){await loadNotifs();toast('🎂 Une notification d’anniversaire vous attend dans la cloche',0,8000)}
+    if(isBirthdayToday(profile?.birth_date)){const k='efx_bd_'+new Date().toISOString().slice(0,10)+'_'+user.id;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🎉 Joyeux anniversaire '+firstName(profile.full_name)+' ! — EFX STUDYPLACE',0,9000)}}
+  }catch(e){}
+}
+const _sn0=startNotifs;
+startNotifs=function(){_sn0();if(db&&user)birthdaySync()};
+R.anniversaires=async()=>{
+  if(need())return;
+  const b=await db.rpc('efx_birthdays_today'),list=b.data||[],mine=isBirthdayToday(profile?.birth_date);
+  set(`<h2>🎂 Anniversaires du jour</h2>${mine?`<div class="card" style="text-align:center"><h3>🎉 Joyeux anniversaire ${esc(profile.full_name||'')} !</h3><p>EFX STUDYPLACE vous souhaite une très belle journée, pleine de joie et de réussite.</p></div>`:''}${list.length?`<p class="small">Souhaitez un joyeux anniversaire à vos camarades : écrivez votre message ou demandez une proposition à l’assistant.</p><div class="grid">${list.map(x=>{const u=avUrl(x.avatar_path);return `<div class="card"><div class="row" style="align-items:center;gap:.6rem">${u?`<img src="${esc(u)}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">`:'<span style="font-size:1.6rem">👤</span>'}<b>${esc(x.full_name||'Membre')}</b></div>${x.wished?'<p class="ok">✅ Vos vœux ont été envoyés.</p>':`<form data-w="${x.user_id}" data-n="${esc(firstName(x.full_name))}"><label>Votre message<textarea name="m" rows="3" maxlength="400" required></textarea></label><div class="row"><button class="btn alt" type="button" data-sug>💡 Proposition de l’assistant</button><button class="btn">🎁 Envoyer mes vœux</button></div></form>`}</div>`}).join('')}</div>`:'<p>Aucun anniversaire aujourd’hui parmi les membres de vos groupes.</p>'}`);
+  $('#app').querySelectorAll('form[data-w]').forEach(f=>{
+    let i=Math.floor(Math.random()*WISHES.length);
+    f.querySelector('[data-sug]').onclick=()=>{f.m.value=WISHES[i%WISHES.length](f.dataset.n);i++};
+    f.onsubmit=async e=>{e.preventDefault();const r=await db.rpc('efx_send_wish',{p_to:f.dataset.w,p_msg:f.m.value.trim()});r.error?toast(r.error.message,1):(toast('Vœux envoyés 🎉'),route())};
+  });
+};
+
+// ---------- Assistant : connaissances validées, recherche web, questions sans réponse ----------
+let _bk=null;
+async function botKnowledge(qs){
+  try{
+    if(!_bk)_bk=await q(db.from('bot_knowledge').select('question,answer').limit(500));
+    const tk=t=>new Set(nz(t).split(' ').filter(w=>w.length>2)),a=tk(qs);if(!a.size)return null;
+    let best=null,bs=0;
+    for(const k of _bk){const b=tk(k.question);if(!b.size)continue;let c=0;a.forEach(w=>{if(b.has(w))c++});const sc=c/Math.max(a.size,b.size);if(sc>bs){bs=sc;best=k}}
+    return bs>=.5?best.answer:null;
+  }catch(e){return null}
+}
+const httpOnly=u=>/^https?:\/\//i.test(u||'')?u:'#';
+async function webSearch(qs){
+  try{
+    const r=await db.functions.invoke('efx-search',{body:{q:qs}});
+    const it=(r.data&&r.data.items)||[];if(!it.length)return null;
+    return `<b>Voici ce que j’ai trouvé sur le web :</b><br>${esc(it[0].snippet||it[0].title)}${it[1]?'<br><br>'+esc(it[1].snippet||''):''}<br><br><span class="small">Sources :</span><ul>${it.slice(0,5).map(x=>`<li><a href="${esc(httpOnly(x.link))}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul>`;
+  }catch(e){return null}
+}
+const _ask1=ask;
+ask=async function(qs){
+  try{
+    if(!db||!user)return _ask1(qs);
+    if(!_botInit)await botInit();
+    const n=nz(qs);
+    if(/^(google|cherche|recherche|search)/.test(n))return _ask1(qs);
+    const local=small(n)||calc(qs)||conv(n)||dateq(n)||capital(n)||match(qs);
+    if(local)return _ask1(qs);
+    const k=await botKnowledge(qs);
+    if(k){addMsg('u',esc(qs));addMsg('b',esc(k).replace(/\n/g,'<br>'));return}
+    if(siteAnswer(find(qs),qs))return _ask1(qs);
+    const u=addMsg('u',esc(qs)),el=addMsg('b','Je cherche sur le web…'),w=await webSearch(qs);
+    if(w){el.innerHTML=w;return}
+    u.remove();el.remove();
+    db.from('bot_unanswered').insert({question:String(qs).slice(0,300)}).then(()=>{},()=>{});
+    return _ask1(qs);
+  }catch(e){return _ask1(qs)}
+};
+async function adminAssistant(){
+  const[un,kn]=await Promise.all([q(db.from('bot_unanswered').select('*').order('id',{ascending:false}).limit(80)),q(db.from('bot_knowledge').select('*').order('id',{ascending:false}).limit(200))]);
+  set(`${adminBack}<h2>Assistant EFX</h2><p class="small">Questions que l’assistant n’a pas su traiter (anonymes). Répondez-y : la réponse enrichit sa base et sera donnée aux prochaines personnes qui posent la même question.</p>
+  <h3>Questions sans réponse (${un.length})</h3>${un.map(x=>`<form class="card" data-un="${x.id}"><b>${esc(x.question)}</b><label>Votre réponse<textarea name="a" rows="3" required></textarea></label><div class="row"><button class="btn sm">Enregistrer la réponse</button><button class="btn sm alt" type="button" data-rm="${x.id}">Ignorer</button></div></form>`).join('')||'<p>Aucune question en attente.</p>'}
+  <h3 class="sep">Ajouter une connaissance</h3><form id="kb-f" class="card"><label>Question type<input name="q" required maxlength="300"></label><label>Réponse<textarea name="a" rows="3" required></textarea></label><button class="btn sm">Ajouter</button></form>
+  <h3 class="sep">Connaissances (${kn.length})</h3>${kn.map(x=>`<div class="card"><b>${esc(x.question)}</b><p style="white-space:pre-line">${esc(x.answer)}</p><button class="btn sm danger" data-kd="${x.id}">Supprimer</button></div>`).join('')||'<p>Aucune.</p>'}`);
+  $('#app').querySelectorAll('form[data-un]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const x=un.find(y=>String(y.id)===f.dataset.un),r=await db.from('bot_knowledge').insert({question:x.question,answer:f.a.value.trim()});if(r.error)return toast(r.error.message,1);await db.from('bot_unanswered').delete().eq('id',x.id);_bk=null;toast('Réponse enregistrée');route()});
+  $('#app').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{await db.from('bot_unanswered').delete().eq('id',+b.dataset.rm);route()});
+  $('#kb-f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),r=await db.from('bot_knowledge').insert({question:v.q.trim(),answer:v.a.trim()});r.error?toast(r.error.message,1):(_bk=null,toast('Ajouté'),route())};
+  $('#app').querySelectorAll('[data-kd]').forEach(b=>b.onclick=async()=>{await db.from('bot_knowledge').delete().eq('id',+b.dataset.kd);_bk=null;route()});
+}
+const _AD3=R.admin;
+R.admin=async tab=>{
+  if(tab==='assistant'){if(need())return;if(!admin)return set('<div class="card narrow"><h2>Accès réservé</h2></div>');return adminAssistant()}
+  return _AD3(tab);
+};
+
+// ---------- Décor de Noël (20 décembre → 5 janvier) et chargeur de page ----------
+(()=>{
+  const d=new Date(),m=d.getMonth()+1,j=d.getDate();
+  if((m===12&&j>=20)||(m===1&&j<=5)){
+    document.body.classList.add('xmas');
+    const C=['#e53935','#fbc02d','#43a047','#1e88e5','#fb8c00'],mk=cls=>{const w=document.createElement('div');w.className='xmas-garland '+cls;w.setAttribute('aria-hidden','true');const n=Math.ceil(innerWidth/36)+1;let h='';for(let i=0;i<n;i++)h+=`<i style="left:${i*36}px;top:${Math.round(10+7*Math.sin(i*.9))}px;--c:${C[i%5]};animation-delay:${(i%7)*.22}s"></i>`;w.innerHTML=h;document.body.appendChild(w)};
+    mk('top');mk('bottom');
+  }
+  const L=document.getElementById('page-loader');
+  if(L){
+    const off=()=>setTimeout(()=>L.classList.remove('on'),250),app=document.getElementById('app');
+    if(app){const mo=new MutationObserver(()=>{mo.disconnect();off()});mo.observe(app,{childList:true,subtree:true})}
+    window.addEventListener('load',()=>setTimeout(off,5000));
+    window.addEventListener('pageshow',e=>{if(e.persisted)L.classList.remove('on')});
+  }
+})();
 
 // ---------- Démarrage ----------
 const _route=route;

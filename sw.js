@@ -1,5 +1,5 @@
 // Service worker EFX STUDYPLACE : réseau d'abord ; copie en cache seulement en secours hors connexion.
-const V = 'efx-4.5.3';
+const V = 'efx-4.6.0';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())
