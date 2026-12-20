@@ -1,9 +1,16 @@
-// EFX STUDYPLACE : service worker minimal (réseau d'abord, copie hors ligne de secours)
-const C='efx-v1',SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).catch(()=>{}));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener('fetch',e=>{
-  const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return; // Supabase et fichiers protégés ne sont jamais mis en cache
-  e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(C).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('index.html'))));
+// Service worker EFX STUDYPLACE : réseau d'abord ; copie en cache seulement en secours hors connexion.
+const V = 'efx-4.5.3';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())
+));
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return; // Supabase, CDN, CamPay : jamais interceptés
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res.ok) { const c = res.clone(); caches.open(V).then(ch => ch.put(r, c)); }
+      return res;
+    }).catch(() => caches.match(r).then(m => m || caches.match('index.html')))
+  );
 });

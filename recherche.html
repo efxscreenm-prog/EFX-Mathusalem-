@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recherche · EFX STUDYPLACE</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#b8860b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EFX Study">
+<link rel="stylesheet" href="style.css?v=4.5.3">
+</head>
+<body data-page="recherche">
+<header>
+  <a class="brand" href="#/accueil"><img src="MyLogo.jpg" alt="" onerror="this.remove()">EFX STUDYPLACE</a>
+  <button id="burger" aria-label="Menu">☰</button>
+  <nav id="nav">
+    <a href="#/accueil">Accueil</a><a href="#/cours">Cours</a><a href="#/groupes">Groupes</a><a href="#/culture">Culture</a><a href="#/projets">Projets</a><a href="#/services">Produits et services</a><a href="#/abonnement">Abonnement</a><a href="#/candidature">Candidature</a><a href="#/apropos">À propos</a><a href="#/contact">Contact</a><a href="#/connexion">Se connecter</a>
+  </nav>
+  <a id="bell" class="ib" href="#/messages" hidden aria-label="Messagerie"></a>
+  <button id="thm" class="ib" aria-label="Mode sombre ou clair" type="button"></button>
+  <button id="lng" class="ib" aria-label="Langue" type="button" style="font:700 .72rem system-ui"></button>
+  <a id="me" class="me" href="#/compte"></a>
+</header>
+<div id="page-history" aria-label="Navigation entre les pages"><button id="page-back" class="history-arrow" type="button" aria-label="Page précédente" title="Revenir à la page précédente">← <span>Précédent</span></button><span class="history-label">Navigation</span><button id="page-forward" class="history-arrow" type="button" aria-label="Page suivante" title="Avancer vers la page suivante"><span>Suivant</span> →</button></div>
+<div id="lvl"></div>
+<div id="bn" class="card" hidden style="width:100%;max-width:none;margin:.5rem 0"></div>
+<main id="app">
+  <section class="hero"><img src="MyLogo.jpg" alt="Logo EFX" onerror="this.remove()"><h1>Construire son avenir</h1><p>EFX STUDYPLACE est une plateforme de révision et de remise à niveau : cours PDF, audios, vidéos et images.</p><a class="btn" href="#/cours">Parcourir les cours</a> <a class="btn alt" href="#/abonnement">Voir les abonnements</a></section>
+  <noscript><p class="card">JavaScript est désactivé : activez-le ou ouvrez ce fichier dans un navigateur (Chrome, Firefox, Safari) pour utiliser le site.</p></noscript>
+</main>
+<footer>
+  EFX STUDYPLACE · Ambam, Sud-Cameroun; B.P: Ambam<br>
+  <a href="mailto:efxscreenm@gmail.com">efxscreenm@gmail.com</a> · 689054370 / 678166542 / 693020377<br>
+  <a href="#/modalites">Modalités d’accès</a> · <a href="#/verification">Vérifier un document</a> · <a href="#/confidentialite">Conditions et confidentialité</a> · <a href="#/admin-login" class="adm-link" hidden>Espace administrateur</a>
+<div id="app-version" style="margin-top:1.2rem;padding-top:.6rem;border-top:1px solid var(--line);font-size:.75rem;opacity:.7">Version 4.5.3</div>
+</footer>
+<button id="efx-fab" aria-label="Discuter avec EFX">💬 EFX</button>
+<div id="efx" role="dialog" aria-label="Assistant EFX"><div class="eh"><span>EFX, votre assistant</span><button id="ex2" aria-label="Fermer" style="background:none;border:0;color:inherit;font-size:1.2rem;cursor:pointer">✕</button></div><div id="em"></div><form id="ef"><input id="ei" placeholder="Posez votre question…" autocomplete="off" required><button class="btn sm">Envoyer</button></form></div>
+<div id="toast" role="status"></div>
+<div id="entry-gate" hidden><section class="entry-card"><h2 style="text-align:center">Bienvenue sur EFX STUDYPLACE</h2><p style="text-align:center">Pour commencer, choisissez votre profil ou visitez simplement la plateforme.</p><div class="entry-grid"><button class="entry-choice" data-entry="etudiant"><span class="entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18 24 8l19 10-19 10L5 18Z M13 23v10c6 5 16 5 22 0V23M43 19v13"/><path d="M18 38h12"/></svg></span>Étudiant</button><button class="entry-choice" data-entry="eleve"><span class="entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h14c4 0 7 2 7 6v25c0-4-3-6-7-6H7zM41 10H27v31c0-4 3-6 7-6h7z"/><path d="M12 17h8M12 23h8M33 17h4M33 23h4"/></svg></span>Élève</button><button class="entry-choice" data-entry="teacher"><span class="entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="14" r="7"/><path d="M10 40c1-9 6-14 14-14s13 5 14 14M4 20h10M34 20h10M9 16v8M39 16v8"/></svg></span>Demander à être enseignant</button><button class="entry-choice" data-entry="etablissement"><span class="entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 41V12l18-7 18 7v29M3 41h42M13 17h5v5h-5zM30 17h5v5h-5zM13 28h5v5h-5zM30 28h5v5h-5zM21 41V29h6v12"/></svg></span>Établissement</button><button class="entry-choice wide" data-entry="visitor"><span class="entry-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c6 6 8 12 8 18s-2 12-8 18c-6-6-8-12-8-18s2-12 8-18Z"/></svg></span>Visiter simplement</button></div></section></div>
+<div id="cookie-consent" hidden><section class="cookie-card"><h3>Votre confidentialité</h3><p>EFX STUDYPLACE utilise des cookies et le stockage local nécessaires au fonctionnement (préférences, session et navigation). Vous pouvez accepter ou refuser les cookies non essentiels.</p><div class="row"><button class="btn" id="cookies-accept">Accepter</button><button class="btn alt" id="cookies-refuse">Refuser les cookies non essentiels</button></div><a href="#/confidentialite">En savoir plus</a></section></div><div id="media-viewer" hidden role="dialog" aria-modal="true" aria-label="Lecteur multimédia"><button type="button" class="media-close" aria-label="Fermer">✕</button><div id="media-stage"></div><div id="media-caption"></div></div><div id="avatar-crop" hidden role="dialog" aria-modal="true"><div class="crop-card"><button type="button" class="media-close crop-close">✕</button><h3>Photo de profil</h3><div class="crop-stage"><img id="crop-source" alt="Photo à recadrer"></div><label>Agrandir / réduire <input id="crop-zoom" type="range" min="1" max="3" step=".05" value="1"></label><div class="row"><button type="button" class="btn" id="crop-save">Enregistrer le recadrage</button><button type="button" class="btn alt crop-close">Annuler</button></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="app.js?v=4.5.3"></script>
+</body>
+</html>
